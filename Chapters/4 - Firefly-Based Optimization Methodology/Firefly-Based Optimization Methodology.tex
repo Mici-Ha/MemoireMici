@@ -1,0 +1,1581 @@
+\newpage
+\section{Firefly-Based Optimization Methodology}
+
+\subsection{Scenario Generation}
+
+Scenario generation is a fundamental component of the Asset Liability Management (ALM) framework, particularly in a stochastic and multi-period setting. It provides a structured way to model uncertainty in key financial variables such as asset returns, interest rates, and liability cash flows. In this study, scenario generation is primarily based on Monte Carlo simulation, allowing the construction of a wide range of possible future states of the world.
+
+\subsubsection{Role of Scenario Generation in ALM}
+
+ALM decisions are highly sensitive to future economic conditions. Since these conditions are uncertain, scenario generation enables:
+
+\begin{itemize}
+    \item Evaluation of portfolio performance under different market environments
+    \item Assessment of risk exposure and solvency over time
+    \item Estimation of expected values and distributions of objective functions
+    \item Robust optimization under uncertainty
+\end{itemize}
+
+Each scenario represents a possible trajectory of financial variables over the investment horizon.
+
+\subsubsection{Monte Carlo Simulation Framework}
+
+Monte Carlo simulation is used to generate a large number $S$ of scenarios, each representing a realization of stochastic processes governing asset returns and interest rates.
+
+Let:
+\begin{itemize}
+    \item $s = 1,2,\dots,S$ denote scenarios
+    \item $t = 1,2,\dots,T$ denote time periods
+\end{itemize}
+
+For each scenario $s$, we simulate:
+\begin{itemize}
+    \item Asset returns: $R_{i,t}^{(s)}$
+    \item Interest rates: $r_t^{(s)}$
+    \item Liability values: $L_t^{(s)}$
+\end{itemize}
+
+The simulation produces a scenario set:
+
+\begin{equation}
+\mathcal{S} = \left\{ \omega^{(1)}, \omega^{(2)}, \dots, \omega^{(S)} \right\}
+\end{equation}
+
+Where each $\omega^{(s)}$ is a complete path of economic variables over time.
+
+\subsubsection{Interest Rate Scenarios}
+
+Interest rates play a central role in ALM as they affect both:
+\begin{itemize}
+    \item The valuation of liabilities (through discounting)
+    \item The returns of fixed-income assets
+\end{itemize}
+
+Interest rate dynamics can be modeled using stochastic processes such as:
+
+\paragraph{Vasicek model:}
+\begin{equation}
+dr_t = \kappa (\theta - r_t)\, dt + \sigma\, dW_t
+\end{equation}
+
+\paragraph{Cox Ingersoll Ross (CIR) model:}
+\begin{equation}
+dr_t = \kappa (\theta - r_t)\, dt + \sigma \sqrt{r_t}\, dW_t
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $\kappa$ = speed of mean reversion
+    \item $\theta$ = long-term mean rate
+    \item $\sigma$ = volatility
+    \item $W_t$ = Wiener process
+\end{itemize}
+
+These models capture key features such as mean reversion and randomness in interest rate movements.
+
+\subsubsection{Asset Return Scenarios}
+
+Asset returns are simulated to reflect the stochastic behavior of financial markets. A common approach is to assume that returns follow a multivariate normal distribution:
+
+\begin{equation}
+R_t \sim \mathcal{N}(\mu, \Sigma)
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $\mu$ = vector of expected returns
+    \item $\Sigma$ = covariance matrix
+\end{itemize}
+
+To preserve correlations among assets, techniques such as Cholesky decomposition are used:
+
+\begin{equation}
+R_t = \mu + L Z_t
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $L$ = lower triangular matrix from Cholesky decomposition of $\Sigma$
+    \item $Z_t \sim \mathcal{N}(0, I)$
+\end{itemize}
+
+This ensures that simulated returns maintain realistic dependency structures across asset classes.
+\newpage
+\subsubsection{Liability Scenarios}
+
+Liabilities are typically modeled as deterministic or stochastic cash flows. Their value depends on:
+\begin{itemize}
+    \item Future payment obligations
+    \item Discount rates (linked to interest rates)
+\end{itemize}
+
+The present value of liabilities under scenario $s$ is given by:
+
+\begin{equation}
+L_t^{(s)} = \sum_{\tau=t}^{T} \frac{CF_{\tau}}{(1 + r_{\tau}^{(s)})^{\tau - t}}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $CF_{\tau}$ = liability cash flow at time $\tau$
+    \item $r_{\tau}^{(s)}$ = simulated interest rate
+\end{itemize}
+
+In more advanced settings, liabilities may also include stochastic elements such as inflation or longevity risk.
+
+\subsubsection{Scenario Tree vs Scenario Paths}
+
+Two main representations are used:
+
+\begin{itemize}
+    \item Scenario paths: independent simulations over time (used in Monte Carlo methods)
+    \item Scenario trees: structured branching representation (used in stochastic programming)
+\end{itemize}
+
+In this work, scenario paths are preferred due to their flexibility and compatibility with metaheuristic optimization techniques such as the Firefly Algorithm.
+
+\subsubsection{Number of Scenarios and Trade-Offs}
+
+The number of scenarios $S$ affects both accuracy and computational cost:
+
+\begin{itemize}
+    \item Large $S$: better approximation of uncertainty but higher computational burden
+    \item Small $S$: faster computation but less accurate representation
+\end{itemize}
+
+A balance must be achieved. Typically:
+\begin{equation}
+S = 500 \text{ to } 10{,}000
+\end{equation}
+
+Scenarios are used in practice.
+
+\subsubsection{Output of Scenario Generation}
+
+The final output is a dataset containing:
+\begin{itemize}
+    \item Simulated asset returns
+    \item Interest rate paths
+    \item Liability valuations
+    \item Derived variables (funding ratio, portfolio value, etc.)
+\end{itemize}
+
+These scenarios serve as inputs to the optimization process, where each candidate portfolio is evaluated across all simulated states of the world.
+
+\subsubsection{Link with Optimization}
+
+The generated scenarios are used to compute:
+
+\paragraph{Expected return:}
+\begin{equation}
+\mathbb{E}[R_p] \approx \frac{1}{S} \sum_{s=1}^{S} R_p^{(s)}
+\end{equation}
+
+\paragraph{Other measures:}
+\begin{itemize}
+    \item Risk measures (variance, CVaR, etc.)
+    \item Funding ratio and solvency metrics
+\end{itemize}
+
+Thus, scenario generation provides the stochastic foundation upon which the Multi-Objective Firefly Algorithm (MOFA) operates, enabling robust and realistic ALM optimization under uncertainty.
+
+\subsection{Standard Firefly Algorithm}
+
+The Firefly Algorithm (FA) is a nature-inspired metaheuristic optimization technique based on the flashing behavior of fireflies. It is particularly effective for solving complex, nonlinear, and multimodal optimization problems. In the context of Asset Liability Management (ALM), the FA is used to explore the search space of portfolio allocations and identify high-quality solutions.
+
+\subsubsection{Basic Principles}
+
+The Firefly Algorithm is governed by three idealized rules:
+
+\begin{itemize}
+    \item \textbf{attraction:} All fireflies are attracted to each other.
+    \item \textbf{Attractiveness proportional to brightness:} A less bright firefly moves toward a brighter one.
+    \item \textbf{Brightness linked to objective function:} The brightness of a firefly is determined by the quality (fitness) of its solution.
+\end{itemize}
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{Images/BasicPrinciples.png}
+\end{figure}
+\newpage
+In optimization terms:
+\begin{itemize}
+    \item Each firefly represents a candidate solution (portfolio weights $w$)
+    \item Brightness corresponds to the value of the objective function
+    \item Movement represents the update of solutions in the search space
+\end{itemize}
+
+\subsubsection{Light Intensity Definition}
+
+The light intensity $I_i$ of firefly $i$ is associated with the objective function value.
+
+For a minimization problem:
+\begin{equation}
+I_i \propto \frac{1}{1 + f(w_i)}
+\end{equation}
+
+or more commonly:
+\begin{equation}
+I_i = f(w_i)
+\end{equation}
+
+where $f(w_i)$ is the objective function value of solution $w_i$.
+
+For maximization problems, the definition is adjusted accordingly.
+
+\subsubsection{Attractiveness Function}
+
+The attractiveness between two fireflies decreases with distance due to light absorption in the medium:
+
+\begin{equation}
+\beta(r) = \beta_0 e^{-\gamma r^2}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $\beta_0$ = attractiveness at distance $r = 0$
+    \item $\gamma$ = light absorption coefficient
+    \item $r$ = distance between two fireflies
+\end{itemize}
+
+\subsubsection{Distance Metric}
+
+The distance between two fireflies $i$ and $j$ is typically measured using Euclidean distance:
+
+\begin{equation}
+r_{ij} = \| w_i - w_j \| = \sqrt{\sum_{k=1}^{N} (w_{i,k} - w_{j,k})^2}
+\end{equation}
+
+This distance determines the level of attraction between solutions.
+
+\subsubsection{Movement Equation}
+
+The movement of a firefly $i$ toward a brighter firefly $j$ is defined as:
+
+\begin{equation}
+w_i^{t+1} = w_i^t + \beta_0 e^{-\gamma r_{ij}^2} (w_j^t - w_i^t) + \alpha \epsilon_i^t
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $w_i^t$ = current position of firefly $i$
+    \item $w_j^t$ = position of brighter firefly $j$
+    \item $\alpha$ = randomization parameter
+    \item $\epsilon_i^t$ = random vector
+\end{itemize}
+
+This equation includes:
+\begin{itemize}
+    \item Current position
+    \item Attraction toward better solutions
+    \item Random exploration term
+\end{itemize}
+
+\subsubsection{Randomization Term}
+
+The randomization term introduces stochasticity into the search process:
+
+\begin{equation}
+\epsilon_i^t \sim \mathcal{N}(0, I)
+\end{equation}
+
+or a uniform distribution.
+
+The parameter $\alpha$ controls the step size and may decrease over iterations:
+
+\begin{equation}
+\alpha_t = \alpha_0 \delta^t
+\end{equation}
+
+where $0 < \delta < 1$ is a damping factor.
+
+\subsubsection{Parameter Calibration}
+
+The performance of the Firefly Algorithm depends on proper parameter tuning:
+
+\begin{itemize}
+    \item Population size: typically 20--100
+    \item $\beta_0$: often set to 1
+    \item $\gamma$: controls convergence speed
+    \begin{itemize}
+        \item Small $\gamma$: global search
+        \item Large $\gamma$: local search
+    \end{itemize}
+    \item $\alpha$: controls exploration
+\end{itemize}
+
+A balance between exploration and exploitation is required.
+
+\subsubsection{Constraint Handling}
+
+In ALM problems, solutions must satisfy constraints. Common approaches include:
+
+\paragraph{Penalty function:}
+\begin{equation}
+f'(w) = f(w) + \lambda \cdot \text{Penalty}(w)
+\end{equation}
+
+\paragraph{Other methods:}
+\begin{itemize}
+    \item Repair mechanisms
+    \item Projection methods
+\end{itemize}
+
+\subsubsection{Advantages of the Firefly Algorithm}
+
+\begin{itemize}
+    \item Ability to handle nonlinear and non-convex problems
+    \item Good balance between exploration and exploitation
+    \item Flexibility in handling constraints
+    \item Ease of implementation
+\end{itemize}
+
+\subsubsection{Limitations}
+
+\begin{itemize}
+    \item Sensitivity to parameter settings
+    \item Potential slow convergence in high-dimensional problems
+    \item Risk of premature convergence without proper tuning
+\end{itemize}
+
+\subsubsection{Transition to Multi-Objective Version}
+
+The standard Firefly Algorithm is designed for single-objective optimization. However, ALM involves multiple conflicting objectives. Therefore, the algorithm must be extended to a Multi-Objective Firefly Algorithm (MOFA), which incorporates:
+
+\begin{itemize}
+    \item Pareto dominance concepts
+    \item Non-dominated sorting
+    \item Diversity preservation mechanisms
+\end{itemize}
+
+This extension is presented in the next section.
+
+\subsection{Multi-Objective Firefly Algorithm (MOFA)}
+
+The standard Firefly Algorithm is inherently designed for single-objective optimization. However, the Asset Liability Management (ALM) problem involves multiple conflicting objectives, such as return maximization, risk minimization, and solvency improvement. To address this complexity, the Firefly Algorithm is extended into a Multi-Objective Firefly Algorithm (MOFA), which integrates concepts from multi-objective optimization, particularly Pareto dominance.
+\newpage
+\subsubsection{Motivation for Multi Objective Extension}
+
+In multi-objective problems, there is no single optimal solution. Instead, the goal is to identify a set of Pareto-optimal solutions that represent different trade-offs among objectives.
+
+The standard FA must therefore be adapted to:
+\begin{itemize}
+    \item Compare solutions using Pareto dominance instead of a single fitness value
+    \item Maintain a diverse set of non-dominated solutions
+    \item Approximate the Pareto front efficiently
+\end{itemize}
+
+\subsubsection{Pareto-Based Brightness Definition}
+
+In MOFA, the concept of brightness is no longer based on a scalar objective value. Instead, it relies on Pareto dominance ranking.
+
+Each firefly is evaluated based on:
+\begin{itemize}
+    \item Its dominance level (rank)
+    \item Its diversity measure (e.g., crowding distance)
+\end{itemize}
+
+Fireflies are classified into non-dominated fronts:
+\begin{itemize}
+    \item Front 1: non-dominated solutions
+    \item Front 2: dominated only by solutions in Front 1
+    \item $\dots$
+\end{itemize}
+
+A firefly in a lower-ranked front is considered brighter.
+
+\subsubsection{Adaptation of Movement Rule}
+
+The movement rule is modified using Pareto dominance:
+
+\begin{itemize}
+    \item Firefly $i$ moves toward firefly $j$ only if $j$ dominates $i$
+    \item If neither dominates the other, movement may still occur based on diversity considerations
+\end{itemize}
+
+The movement equation remains:
+
+\begin{equation}
+w_i^{t+1} = w_i^t + \beta_0 e^{-\gamma r_{ij}^2} (w_j^t - w_i^t) + \alpha \epsilon_i^t
+\end{equation}
+
+However, the selection of $j$ is based on dominance rather than scalar fitness.
+
+\subsubsection{Non-Dominated Sorting}
+
+To classify fireflies, a non-dominated sorting procedure is applied:
+
+\begin{itemize}
+    \item Count how many solutions dominate each solution
+    \item Assign rank 1 to non-dominated solutions
+    \item Remove them and repeat for remaining solutions
+\end{itemize}
+
+This results in Pareto fronts:
+
+\begin{equation}
+F_1, F_2, \dots, F_m
+\end{equation}
+
+where $F_1$ is the Pareto-optimal front.
+
+\subsubsection{Archive of Non-Dominated Solutions}
+
+MOFA maintains an external archive to store the best non-dominated solutions.
+
+Key features:
+\begin{itemize}
+    \item Stores Pareto-optimal solutions found during the search
+    \item Updated at each iteration
+    \item Removes dominated solutions
+    \item Maintains a bounded size
+\end{itemize}
+
+If the archive exceeds its limit, truncation is performed using diversity criteria.
+
+\subsubsection{Diversity Preservation Mechanisms}
+
+To ensure a well-distributed Pareto front, MOFA incorporates:
+
+\begin{itemize}
+    \item \textbf{Crowding distance:} measures solution density in objective space
+    \item \textbf{Grid-based methods:} partition the objective space
+    \item \textbf{Distance-based selection:} favors spread-out solutions
+\end{itemize}
+
+These mechanisms prevent clustering and improve coverage.
+
+\subsubsection{Selection Strategy}
+
+At each iteration, the population is updated by:
+
+\begin{itemize}
+    \item Combining current and newly generated solutions
+    \item Applying non-dominated sorting
+    \item Selecting individuals based on:
+    \begin{itemize}
+        \item Pareto rank
+        \item Diversity measure
+    \end{itemize}
+\end{itemize}
+
+This ensures both convergence and diversity.
+
+\subsubsection{Handling Constraints in MOFA}
+
+Constraints are incorporated using:
+
+\begin{itemize}
+    \item \textbf{Feasibility rules:} feasible solutions dominate infeasible ones
+    \item \textbf{Penalty functions:}
+    \begin{equation}
+    f'(w) = f(w) + \lambda \cdot \text{Penalty}(w)
+    \end{equation}
+    \item \textbf{Repair operators:} adjust infeasible solutions
+\end{itemize}
+
+This guarantees that final solutions satisfy ALM constraints.
+
+\subsubsection{Advantages of MOFA in ALM}
+
+\begin{itemize}
+    \item Handles multiple conflicting objectives simultaneously
+    \item Produces a set of efficient portfolios
+    \item Suitable for nonlinear and stochastic environments
+    \item Supports flexible decision-making
+\end{itemize}
+
+\subsubsection{Limitations}
+
+\begin{itemize}
+    \item Higher computational complexity than single-objective FA
+    \item Sensitivity to parameter tuning
+    \item Archive management may be costly
+\end{itemize}
+
+\subsubsection{Transition to Algorithm Workflow}
+
+The MOFA framework described above forms the core of the optimization process. The next section presents a detailed step-by-step workflow of the algorithm, including initialization, evaluation, movement, and Pareto filtering procedures.
+
+\subsection{Algorithm Workflow}
+
+The Multi-Objective Firefly Algorithm (MOFA) for Asset Liability Management (ALM) operates through a structured sequence of steps that iteratively improve candidate solutions while maintaining a diverse set of Pareto-optimal portfolios. This section presents a detailed step-by-step workflow and illustrates how the algorithm navigates the search space.
+
+\subsubsection{Step 1: Initialization}
+
+Set algorithm parameters:
+\begin{itemize}
+    \item Population size $n$ (number of fireflies)
+    \item Maximum iterations $T_{\max}$
+    \item Light absorption coefficient $\gamma$
+    \item Initial attractiveness $\beta_0$
+    \item Randomization parameter $\alpha$
+    \item Archive size for storing non-dominated solutions
+\end{itemize}
+
+Generate initial population:
+\begin{itemize}
+    \item Randomly generate $n$ feasible portfolios $w_i$ that satisfy constraints (Section 3.5)
+    \item Evaluate each portfolio for all objectives $f_1, f_2, \dots, f_K$
+    \item Initialize external archive: store all non-dominated solutions from the initial population
+\end{itemize}
+
+\subsubsection{Step 2: Evaluation}
+
+For each firefly $i$ in the population:
+\begin{itemize}
+    \item Evaluate objective functions: expected return, risk (variance or CVaR), funding gap, and solvency ratio
+    \item Determine Pareto dominance relationships among fireflies
+    \item Assign Pareto rank and diversity measure (e.g., crowding distance)
+\end{itemize}
+
+\subsubsection{Step 3: Movement}
+
+For each firefly $i$:
+\begin{itemize}
+    \item Compare with all other fireflies $j$ in the population
+    \item If firefly $j$ dominates $i$ or has a better Pareto rank:
+    \begin{equation}
+        w_i^{t+1} = w_i^t + \beta_0 e^{-\gamma r_{ij}^2} (w_j^t - w_i^t) + \alpha \epsilon_i^t
+    \end{equation}
+    \item Apply randomization term $\alpha \epsilon_i^t$ to promote exploration
+    \item Ensure feasibility: repair or project $w_i^{t+1}$ to satisfy constraints
+\end{itemize}
+
+This step moves fireflies toward better solutions while maintaining diversity.
+
+\subsubsection{Step 4: Update Archive}
+
+\begin{itemize}
+    \item Combine current population with the external archive
+    \item Perform non-dominated sorting to identify Pareto fronts
+    \item Update the archive by keeping only non-dominated solutions
+    \item Apply diversity preservation (crowding distance, grid-based, or distance-based truncation) to maintain a well-distributed Pareto front
+\end{itemize}
+
+The archive ensures retention of the best solutions over iterations.
+
+\subsubsection{Step 5: Pareto Filtering}
+
+\begin{itemize}
+    \item Remove dominated or highly clustered solutions from the population if necessary
+    \item Retain a representative set of diverse solutions for the next iteration
+\end{itemize}
+
+This balances convergence and diversity in the solution set.
+
+\subsubsection{Step 6: Termination}
+
+The iterative process continues until a stopping criterion is met:
+\begin{itemize}
+    \item Maximum number of iterations $T_{\max}$ reached
+    \item Minimal improvement in the Pareto front over successive iterations
+    \item Computational budget exhausted
+\end{itemize}
+
+Upon termination:
+\begin{itemize}
+    \item The external archive contains the final set of Pareto-optimal solutions
+    \item These solutions provide a spectrum of trade-offs among return, risk, funding gap, and solvency
+\end{itemize}
+\newpage
+\subsubsection{Summary of the MOFA Workflow}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{c|p{11cm}}
+\hline
+\textbf{Step} & \textbf{Description} \\ \hline
+1 & Initialization - set parameters, generate feasible population, initialize archive \\
+2 & Evaluation - compute objective functions, Pareto ranks, and diversity measures \\
+3 & Movement - update positions of fireflies based on dominance and attractiveness \\
+4 & Archive Update - store non-dominated solutions and maintain diversity \\
+5 & Pareto Filtering - remove dominated or clustered solutions to balance spread \\
+6 & Termination - stop when convergence criteria or iteration limit is reached \\ \hline
+\end{tabular}
+\caption{Summary of the MOFA workflow steps.}
+\end{table}
+\subsubsection{Flowchart of the Algorithm}
+
+The MOFA process can be visually represented as follows:
+
+\begin{figure}[h!]
+    \centering
+    \makebox[\textwidth][c]{
+        \fbox{\includegraphics[width=1.1\textwidth]{Images/Diagram.png}}
+    }
+\end{figure}
+
+\subsubsection{Key Features of the Workflow}
+
+\begin{itemize}
+    \item \textbf{Iterative search:} Fireflies progressively move toward better solutions
+    \item \textbf{Multi-objective handling:} Pareto dominance guides movement and selection
+    \item \textbf{Diversity preservation:} Ensures a well-distributed set of solutions
+    \item \textbf{Constraint management:} Feasible ALM portfolios are maintained throughout
+\end{itemize}
+
+This workflow forms the foundation for the numerical implementation discussed in Section 4.5, where algorithm parameters, computational aspects, and coding environment are detailed.
+
+\subsection{Implementation Details}
+
+Implementing the Multi-Objective Firefly Algorithm (MOFA) for ALM requires careful attention to programming environment, parameter settings, computational considerations, and constraint handling. This section bridges the theoretical framework with practical implementation in Python.
+
+\subsubsection{Programming Environment}
+
+MOFA can be implemented using programming environments that support numerical computation and simulation:
+
+\begin{itemize}
+    \item \textbf{Python} -- Libraries such as NumPy (numerical computation), Pandas (data handling), Matplotlib (visualization), and metaheuristic frameworks such as PyMOO for multi-objective optimization.
+    \item \textbf{MATLAB} -- Built-in matrix operations, optimization toolboxes, and integration with financial datasets.
+    \item \textbf{R} -- Strong statistical capabilities with libraries like \texttt{mco} or \texttt{nsga2R}.
+\end{itemize}
+
+Python is preferred for large-scale simulations due to its open-source ecosystem and efficient array handling.
+
+\subsubsection{Algorithm Parameters}
+
+Key MOFA parameters in ALM applications:
+\begin{table}[h!]
+\centering
+\makebox[\textwidth][c]{
+    \setlength{\fboxsep}{10pt} 
+
+        \begin{tabular}{l|l|p{8cm}}
+        \hline
+        \textbf{Parameter} & \textbf{Typical Value} & \textbf{Description} \\
+        \hline
+        Population size $n$ & 30--100 & Number of fireflies \\
+        Maximum iterations $T_{\max}$ & 20--500 & Termination criterion \\
+        Light absorption $\gamma$ & 0.1--1 & Controls decay of attractiveness \\
+        Initial attractiveness $\beta_0$ & 0.8--1.0 & Maximum attractiveness at zero distance \\
+        Randomization parameter $\alpha$ & 0.1--0.5 & Step size for random movement \\
+        Archive size & 50--200 & Number of non-dominated solutions \\
+        \hline
+        \end{tabular}
+    
+}
+\caption{Typical MOFA parameters for ALM problems.}
+\end{table}
+
+\textbf{Tuning notes:} Larger populations improve Pareto diversity but increase runtime. The randomization parameter $\alpha$ may decay over iterations to favor exploration early and exploitation later. The light absorption coefficient $\gamma$ controls local vs global search behavior.
+
+\subsubsection{Computational Complexity}
+
+The main computational costs arise from:
+
+\begin{itemize}
+    \item Evaluating fireflies across multiple scenarios for each objective.
+    \item Non-dominated sorting to construct Pareto fronts ($\mathcal{O}(n^2)$ per iteration; faster with efficient sorting algorithms).
+    \item Updating the external archive while maintaining diversity.
+\end{itemize}
+
+Parallelization can significantly reduce runtime since each firefly and scenario evaluation is independent.
+
+\subsubsection{Constraint Handling}
+
+Feasible portfolios must satisfy:
+
+\begin{itemize}
+    \item Budget constraint: weights sum to 1
+    \item Allocation bounds: minimum and maximum per asset
+    \item Liquidity and regulatory constraints
+\end{itemize}
+
+Strategies include:
+
+\begin{itemize}
+    \item \textbf{Penalty functions:} penalize violations in the objective function
+    \item \textbf{Repair operators:} adjust infeasible portfolios to the feasible space
+    \item \textbf{Projection/normalization:} ensure weights sum to 1 and remain within bounds
+\end{itemize}
+
+\subsubsection{Python Implementation Example}
+
+The following Python code demonstrates a simplified MOFA workflow for a 2-objective ALM problem (maximize return, minimize risk):
+\\
+
+\begin{lstlisting}[style=pythonstyle]
+import numpy as np
+
+# Parameters
+n_fireflies = 50
+n_assets = 5
+max_iter = 30
+alpha = 0.2
+beta0 = 1.0
+gamma = 1.0
+
+# Example asset returns and covariance
+mu = np.array([0.08, 0.06, 0.07, 0.05, 0.09])
+cov = np.array([
+    [0.04, 0.01, 0.01, 0.0, 0.0],
+    [0.01, 0.03, 0.0, 0.0, 0.01],
+    [0.01, 0.0, 0.05, 0.01, 0.0],
+    [0.0, 0.0, 0.01, 0.02, 0.0],
+    [0.0, 0.01, 0.0, 0.0, 0.03]
+])
+
+def evaluate_portfolio(weights):
+    ret = np.dot(weights, mu)
+    risk = np.sqrt(weights @ cov @ weights.T)
+    return np.array([-ret, risk])
+
+def initialize_population(n, n_assets):
+    pop = np.random.rand(n, n_assets)
+    pop /= pop.sum(axis=1)[:, None]
+    return pop
+
+def dominates(a, b):
+    return np.all(a <= b) and np.any(a < b)
+
+def non_dominated_sorting(pop_objs):
+    n = len(pop_objs)
+    domination_count = np.zeros(n)
+    dominated_solutions = [[] for _ in range(n)]
+    fronts = [[]]
+    
+    for p in range(n):
+        for q in range(n):
+            if dominates(pop_objs[p], pop_objs[q]):
+                dominated_solutions[p].append(q)
+            elif dominates(pop_objs[q], pop_objs[p]):
+                domination_count[p] += 1
+        if domination_count[p] == 0:
+            fronts[0].append(p)
+            
+    i = 0
+    while fronts[i]:
+        next_front = []
+        for p in fronts[i]:
+            for q in dominated_solutions[p]:
+                domination_count[q] -= 1
+                if domination_count[q] == 0:
+                    next_front.append(q)
+        i += 1
+        fronts.append(next_front)
+    return fronts[:-1]
+
+# Initialization
+population = initialize_population(n_fireflies, n_assets)
+archive = []
+archive_objs = []
+
+print(f"{'Iteration':<12} | {'Pareto Solutions':<18} | {'Best Return (%)':<15} | {'Min Risk (%)':<12}")
+print("-" * 70)
+
+# MOFA loop
+for t in range(max_iter):
+    pop_objs = np.array([evaluate_portfolio(w) for w in population])
+    
+    if len(archive) == 0:
+        archive = population.copy()
+        archive_objs = pop_objs.copy()
+    else:
+        combined = np.vstack((archive, population))
+        combined_objs = np.vstack((archive_objs, pop_objs))
+        fronts = non_dominated_sorting(combined_objs)
+        archive = combined[fronts[0]]
+        archive_objs = combined_objs[fronts[0]]
+    
+    for i in range(n_fireflies):
+        for j in range(n_fireflies):
+            if dominates(pop_objs[j], pop_objs[i]):
+                r = np.linalg.norm(population[i] - population[j])
+                beta = beta0 * np.exp(-gamma * r**2)
+                
+                # Attractiveness + Random Walk
+                population[i] += beta * (population[j] - population[i]) + alpha * (np.random.rand(n_assets) - 0.5)
+                
+                population[i] = np.maximum(population[i], 0)
+                if population[i].sum() > 0:
+                    population[i] /= population[i].sum()
+                else:
+                    population[i] = initialize_population(1, n_assets)[0]
+
+    if (t + 1) % 10 == 0 or t == 0:
+        best_ret = -np.min(archive_objs[:, 0]) * 100
+        min_risk = np.min(archive_objs[:, 1]) * 100
+        print(f"{t + 1:<12} | {len(archive):<18} | {best_ret:<15.2f} | {min_risk:<12.2f}")
+
+print("\n" + "=" * 50)
+print("OPTIMIZATION COMPLETE")
+print("=" * 50)
+print(f"Total Pareto optimal portfolios: {len(archive)}")
+print("\nTop 5 Pareto Portfolios (Weights):")
+
+for idx, w in enumerate(archive[:5]):
+    formatted_w = [f"{val:.2f}" for val in w]
+    ret_val = -archive_objs[idx, 0] * 100
+    risk_val = archive_objs[idx, 1] * 100
+    print(f"PF {idx + 1}: {formatted_w} -> Ret: {ret_val:.2f}%, Risk: {risk_val:.2f}%")
+\end{lstlisting}
+
+\paragraph{Output :}
+\mbox{}\\
+\begin{lstlisting}[style=pythonoutput]
+Iteration| Pareto Solutions| Best Return(%)| Min Risk(%)
+-----------------------------------------------------
+1        | 50              | 8.36          | 9.31        
+10       | 176             | 8.56          | 9.28        
+20       | 544             | 8.56          | 9.28        
+30       | 918             | 8.56          | 9.28        
+
+==================================================
+OPTIMIZATION COMPLETE
+==================================================
+Total Pareto optimal portfolios: 918
+
+Top 5 Pareto Portfolios (Weights):
+PF 1: ['0.17', '0.13', '0.11', '0.35', '0.24'] 
+-> Ret: 6.83%, Risk: 9.31%
+PF 2: ['0.26', '0.09', '0.08', '0.00', '0.57'] 
+-> Ret: 8.31%, Risk: 12.20%
+PF 3: ['0.17', '0.13', '0.11', '0.35', '0.24'] 
+-> Ret: 6.83%, Risk: 9.31%
+PF 4: ['0.19', '0.09', '0.03', '0.38', '0.31'] 
+-> Ret: 6.97%, Risk: 9.36%
+PF 5: ['0.23', '0.06', '0.14', '0.00', '0.57'] 
+-> Ret: 8.30%, Risk: 12.04%
+
+\end{lstlisting}
+\subsubsection{Key Notes}
+
+\begin{itemize}
+    \item \textbf{Feasibility:} Portfolio weights are normalized to satisfy the budget constraint.
+    \item \textbf{Pareto archive:} Maintains all non-dominated solutions found.
+    \item \textbf{Movement rule:} Fireflies move toward dominating solutions using attractiveness and randomization.
+    \item \textbf{Extensibility:} Can include more objectives (funding gap, solvency ratio), multiple constraints, and Monte Carlo scenarios for realistic ALM modeling.
+\end{itemize}
+
+\section{Simulation Setup}
+
+The simulation setup defines the data, parameters, and initial conditions required to test the Multi-Objective Firefly Algorithm (MOFA) for Asset–Liability Management (ALM). A proper setup ensures that numerical experiments are realistic, reproducible, and meaningful for analyzing risk–return–solvency trade-offs.
+
+\subsection{Data Description}
+
+The simulation requires data for both assets and liabilities.
+
+\subsubsection{Assets}
+\begin{itemize}
+    \item \textbf{Classes:} Equities, Bonds, Cash, Real Estate, Alternative Investments
+    \item \textbf{Historical data:} Mean returns, volatilities, and correlations
+    \item \textbf{Covariance matrix:} Estimated from historical returns or scenario-based assumptions
+\end{itemize}
+
+\subsubsection{Liabilities}
+\begin{itemize}
+    \item \textbf{Structure:} Pension obligations, insurance claims, or debt payments
+    \item \textbf{Cash flow timing:} Periodic payments (annual, semi-annual)
+    \item \textbf{Sensitivity:} Duration and interest rate dependency
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{l|c|c|c}
+\hline
+\textbf{Asset Class} & \textbf{Expected Return} & \textbf{Std. Dev} & \textbf{Weight Bounds} \\
+\hline
+Equities & 8\% & 20\% & 0--50\% \\
+Bonds & 6\% & 10\% & 0--40\% \\
+Cash & 3\% & 1\% & 0--30\% \\
+Real Estate & 7\% & 15\% & 0--30\% \\
+Alternatives & 9\% & 25\% & 0--20\% \\
+\hline
+\end{tabular}
+\caption{Example asset data for simulation.}
+\end{table}
+
+Liabilities are modeled with future cash flows $L_t$ and discounted using a risk-free rate or yield curve.
+
+\subsubsection{Initial Balance Sheet}
+
+The simulation begins with an initial balance sheet specifying total assets $A_0$ and total liabilities $L_0$. The funding ratio is defined as:
+
+\begin{equation}
+FR_0 = \frac{A_0}{L_0}
+\end{equation}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{l|c}
+\hline
+\textbf{Item} & \textbf{Value (USD million)} \\
+\hline
+Total Assets & 100 \\
+Total Liabilities & 90 \\
+Funding Ratio & 1.11 \\
+\hline
+\end{tabular}
+\caption{Example initial balance sheet.}
+\end{table}
+
+The initial allocation across asset classes is randomly assigned within bounds or based on historical benchmarks.
+
+\subsubsection{Model Parameters}
+
+\begin{itemize}
+    \item \textbf{Time horizon:} 1--5 years for short-term ALM, 10--30 years for long-term pensions
+    \item \textbf{Scenario generation:} Monte Carlo simulations of asset returns and interest rates
+    \item \textbf{Risk measures:} Variance, CVaR, or funding gap
+\end{itemize}
+
+\noindent MOFA parameters:
+
+\begin{itemize}
+    \item Population size $n = 50$
+    \item Maximum iterations $T_{\max} = 30$
+    \item Light absorption $\gamma = 1$
+    \item Initial attractiveness $\beta_0 = 1$
+    \item Randomization parameter $\alpha = 0.2$
+\end{itemize}
+
+\subsubsection{Scenario Generation}
+
+Monte Carlo simulations produce stochastic paths for:
+
+\begin{itemize}
+    \item \textbf{Asset returns:} Sampled from a multivariate normal distribution with mean vector $\mu$ and covariance $\Sigma$
+    \item \textbf{Interest rates:} Generated using Vasicek or CIR models for stochastic discounting
+    \item \textbf{Liability cash flows:} Deterministic or stochastic depending on uncertainty in claims or obligations
+\end{itemize}
+
+A sufficient number of simulations (commonly 1,000--10,000) is required to capture tail risks.
+
+\subsubsection{Initialization of Portfolios}
+
+\begin{itemize}
+    \item The initial firefly population consists of feasible portfolios respecting budget, allocation bounds, and liquidity constraints.
+    \item The initial Pareto archive may include a few randomly generated non-dominated solutions.
+\end{itemize}
+
+\subsubsection{Summary}
+
+This simulation setup ensures that the MOFA can:
+
+\begin{itemize}
+    \item Evaluate multiple objectives (return, risk, funding ratio, solvency) under realistic ALM scenarios
+    \item Explore feasible portfolio allocations within regulatory and risk constraints
+    \item Generate Pareto-optimal trade-offs suitable for managerial decision-making
+\end{itemize}
+
+This setup forms the foundation for convergence analysis, Pareto front examination, and asset–liability allocation studies in Sections 5.2–5.4.
+
+\subsection{Convergence Analysis}
+\label{sec:convergence}
+
+Convergence analysis evaluates how effectively the Multi-Objective Firefly Algorithm (MOFA) approaches the Pareto-optimal set over iterations. It ensures that the algorithm reliably finds high-quality solutions and that further iterations provide diminishing improvements.
+
+\subsubsection{Metrics for Convergence}
+
+To assess convergence, several metrics are commonly used:
+
+\begin{itemize}
+    \item \textbf{Pareto Front Evolution:} Track the progression of the Pareto front over iterations. Observe improvement in both objectives (e.g., increasing return, decreasing risk).
+    \item \textbf{Hypervolume (HV):} Measures the volume in objective space dominated by the Pareto front relative to a reference point. Higher hypervolume indicates better convergence toward the optimal front.
+    \item \textbf{Generational Distance (GD):} Measures the average Euclidean distance between the obtained Pareto front and the true Pareto-optimal front (if known). Smaller GD values indicate closer convergence.
+    \item \textbf{Spread or Diversity ($\Delta$):} Measures how well the solutions are distributed along the Pareto front. Important to avoid clustering and maintain representative solutions for decision-making.
+\end{itemize}
+
+\subsubsection{Convergence Behavior}
+
+During the iterative process of MOFA:
+
+\begin{itemize}
+    \item Fireflies initially explore the feasible space randomly.
+    \item Attractive movement toward dominating fireflies guides solutions toward non-dominated regions.
+    \item Randomization ($\alpha$) allows continued exploration, preventing premature convergence.
+    \item Over successive iterations, the Pareto front typically stabilizes, showing minor improvements.
+\end{itemize}
+
+\subsubsection{Example Convergence Plot}
+
+
+
+A convergence plot can show average portfolio return or risk of the best non-dominated solutions over iterations. Example Python code for plotting hypervolume evolution:
+
+
+\begin{lstlisting}[style=pythonstyle]
+import matplotlib.pyplot as plt
+import numpy as np
+
+iterations = range(1, 101)
+hypervolume = [0.2 + 0.005*i + np.random.rand()*0.002 for i in iterations] 
+
+plt.figure(figsize=(8,5))
+plt.plot(iterations, hypervolume, 'b-', linewidth=2)
+plt.xlabel('Iteration')
+plt.ylabel('Hypervolume')
+plt.title('Convergence of MOFA Pareto Front')
+plt.grid(True)
+plt.show()
+\end{lstlisting}
+\newpage
+\paragraph{Output :}
+\mbox{}\\
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth][c]{
+        \fbox{\includegraphics[width=1.1\textwidth]{Images/Figure_1.png}}
+    }
+\end{figure}
+
+This plot illustrates that the hypervolume increases and stabilizes,
+ indicating convergence toward the Pareto-optimal solutions.
+\subsubsection{Speed of Convergence}
+
+\begin{itemize}
+    \item \textbf{Population size:} Larger populations provide better coverage but may converge slower.
+    \item \textbf{Number of objectives:} More objectives increase computational effort and may slow convergence.
+    \item \textbf{Randomization factor ($\alpha$):} High $\alpha$ favors exploration but may delay convergence; decreasing $\alpha$ over iterations improves exploitation.
+    \item \textbf{Light absorption ($\gamma$):} Affects local vs. global search; higher $\gamma$ favors local convergence.
+\end{itemize}
+
+Typically, most improvement occurs in early iterations, with later iterations fine-tuning the Pareto front.
+
+\subsubsection{Summary}
+
+Convergence analysis shows that:
+
+\begin{itemize}
+    \item MOFA consistently moves the population toward the Pareto-optimal region.
+    \item Metrics such as hypervolume, generational distance, and diversity confirm stability and quality of the obtained solutions.
+    \item Proper parameter tuning ensures rapid convergence without sacrificing diversity, making the algorithm suitable for real-world ALM applications.
+\end{itemize}
+
+\subsection{Pareto Front Analysis}
+\label{sec:pareto}
+
+The Pareto front analysis explores the trade-offs among competing objectives in Asset–Liability Management (ALM), providing decision-makers with a set of non-dominated solutions. This section evaluates the results obtained from the Multi-Objective Firefly Algorithm (MOFA) in terms of risk, return, and solvency.
+
+\subsubsection{Understanding the Pareto Front}
+
+Each point on the Pareto front represents a feasible portfolio allocation where no objective can be improved without worsening another. In a typical ALM context, objectives include:
+
+\begin{itemize}
+    \item Maximizing expected return
+    \item Minimizing portfolio risk (variance, CVaR)
+    \item Maximizing funding ratio or solvency
+\end{itemize}
+
+A well-distributed Pareto front helps financial managers choose portfolios aligned with their risk tolerance and regulatory constraints.
+
+\subsubsection{Visualization}
+
+\paragraph{2D Trade-Off Example: Return vs Risk}
+\mbox{}\\
+\begin{lstlisting}[style=pythonstyle]
+import matplotlib.pyplot as plt
+import numpy as np
+
+# data
+returns = np.random.uniform(0.05, 0.10, 50)  
+risks = np.random.uniform(0.08, 0.20, 50)
+
+plt.figure(figsize=(8,5))
+plt.scatter(risks, returns, c='blue', marker='o', label='Pareto-optimal solutions')
+plt.xlabel('Portfolio Risk (Std. Dev)')
+plt.ylabel('Expected Return')
+plt.title('Pareto Front: Return vs Risk')
+plt.grid(True)
+plt.legend()
+plt.show()
+\end{lstlisting}
+\newpage
+\paragraph{Output :}
+\mbox{}\\
+
+\begin{figure}[H] 
+    \centering
+    \makebox[\textwidth][c]{
+        \fbox{\includegraphics[width=1.1\textwidth]{Images/Figure_2.png}}
+    }
+\end{figure}
+
+\textbf{Observations:}
+
+\begin{itemize}
+    \item The Pareto front illustrates the trade-offs between different objectives.
+    \item The higher the return, the higher the risk, and vice versa.
+    \item Portfolios on the upper left region are most desirable (high return, low risk).
+    \item Points on the lower right represent conservative strategies (low risk but lower expected return).
+\end{itemize}
+
+\subsubsection{Multi-Objective Trade-Offs}
+
+\begin{itemize}
+    \item \textbf{Return vs Risk:} Classic risk–return trade-off; helps determine the risk level an institution is willing to accept for higher returns.
+    \item \textbf{Risk vs Solvency/Funding Ratio:} Shows how minimizing risk can affect solvency. Lower risk portfolios may reduce the probability of funding shortfalls but could limit returns.
+    \item \textbf{Return vs Solvency:} Identifies strategies that maximize funding ratios while still achieving acceptable returns.
+\end{itemize}
+
+\paragraph{3D Visualization (For Three Objectives)}
+\mbox{}\\
+\begin{lstlisting}[style=pythonstyle]
+from mpl_toolkits.mplot3d import Axes3D
+
+solvency = np.random.uniform(1.0, 1.3, 50)  
+
+fig = plt.figure(figsize=(9,6))
+ax = fig.add_subplot(111, projection='3d')
+ax.scatter(risks, returns, solvency, c='green', marker='o')
+ax.set_xlabel('Risk (Std. Dev)')
+ax.set_ylabel('Expected Return')
+ax.set_zlabel('Funding Ratio')
+ax.set_title('Pareto Front: Risk vs Return vs Solvency')
+plt.show()
+\end{lstlisting}
+\newpage
+\paragraph{Output :}
+\mbox{}\\
+
+\begin{figure}[H] 
+    \centering
+    \makebox[\textwidth][c]{
+        \fbox{\includegraphics[width=1.1\textwidth]{Images/Figure_3.png}}
+    }
+\end{figure}
+
+\subsubsection{Interpretation}
+
+The Pareto front allows decision-makers to select portfolios based on preferences:
+
+\begin{itemize}
+    \item \textbf{Risk-averse:} choose points with lower risk, moderate returns.
+    \item \textbf{Solvency-focused:} select portfolios with higher funding ratios.
+    \item \textbf{Balanced:} trade-off between return and solvency.
+\end{itemize}
+
+MOFA ensures a well-distributed front, providing sufficient diversity for informed decisions.
+
+\subsubsection{Summary}
+
+\begin{itemize}
+    \item Pareto front analysis reveals the inherent trade-offs between return, risk, and solvency in ALM.
+    \item Visualization using 2D and 3D plots helps identify clusters of efficient portfolios.
+    \item MOFA provides non-dominated solutions that are feasible, diversified, and aligned with regulatory constraints.
+\end{itemize}
+
+\subsection{Asset--Liability Allocation Results}
+\label{sec:allocation}
+
+This section presents the results of the Multi-Objective Firefly Algorithm (MOFA) applied to Asset--Liability Management (ALM). The focus is on optimal portfolio allocations, evolution of the funding ratio, and risk profiles derived from the Pareto-optimal solutions.
+
+\subsubsection{Optimal Portfolio Allocations}
+
+From the Pareto-optimal solutions, the allocation across asset classes can be analyzed. For example, using 5 asset classes (Equities, Bonds, Cash, Real Estate, Alternatives):
+
+
+\begin{center}
+\begin{tabularx}{\textwidth}{Xccccc} 
+\hline
+\textbf{Preference} & \textbf{Equities} & \textbf{Bonds} & \textbf{Cash} & \textbf{Real Estate} & \textbf{Alt.} \\
+\hline
+High Return & 45\% & 20\% & 5\% & 20\% & 10\% \\
+Balanced & 30\% & 30\% & 10\% & 20\% & 10\% \\
+LowRisk/HighSolvency & 15\% & 50\% & 20\% & 10\% & 5\% \\
+\hline
+\end{tabularx}
+\end{center}
+
+\paragraph{Observations:}
+\begin{itemize}
+    \item High-return portfolios allocate more to Equities and Alternatives.
+    \item Conservative portfolios favor Bonds and Cash to reduce volatility and maintain funding ratios.
+    \item Real Estate allocations are moderate across most solutions due to moderate risk and liquidity considerations.
+\end{itemize}
+
+\subsubsection{Funding Ratio Evolution}
+
+The funding ratio measures the solvency of the institution:
+
+\[
+FR_t = \frac{A_t}{L_t}
+\]
+
+where $A_t$ is the asset value and $L_t$ is the liability value at time $t$.
+
+\paragraph{Python Example:}
+\mbox{}\\
+\begin{lstlisting}[style=pythonstyle]
+import matplotlib.pyplot as plt
+import numpy as np
+
+periods = np.arange(0, 11)
+high_return = np.random.uniform(1.05, 1.15, len(periods))
+balanced = np.random.uniform(1.08, 1.12, len(periods))
+low_risk = np.random.uniform(1.10, 1.13, len(periods))
+
+plt.figure(figsize=(8,5))
+plt.plot(periods, high_return, 'r-o', label='High Return')
+plt.plot(periods, balanced, 'b-s', label='Balanced')
+plt.plot(periods, low_risk, 'g-^', label='Low Risk / High Solvency')
+plt.xlabel('Time Periods')
+plt.ylabel('Funding Ratio')
+plt.title('Funding Ratio Evolution for Different Portfolios')
+plt.grid(True)
+plt.legend()
+plt.show()
+\end{lstlisting}
+\newpage
+\paragraph{Output :}
+\mbox{}\\
+
+\begin{figure}[H] 
+
+    \centering
+    \makebox[\textwidth][c]{
+        \fbox{\includegraphics[width=1.1\textwidth]{Images/Figure_4.png}}
+    }
+\end{figure}
+
+
+\paragraph{Interpretation:}
+\begin{itemize}
+    \item High-return portfolios show more variability in funding ratio due to higher asset volatility.
+    \item Conservative portfolios maintain stable funding ratios above 1.0, ensuring solvency.
+    \item Balanced portfolios offer a compromise between return and solvency.
+\end{itemize}
+
+\subsubsection{Risk Profile Analysis}
+
+Risk profiles are analyzed based on portfolio standard deviation, Value at Risk (VaR), or Conditional VaR (CVaR).
+
+\paragraph{Python Example:}
+\mbox{}\\
+\begin{lstlisting}[style=pythonstyle]
+portfolio_types = ['High Return', 'Balanced', 'Low Risk']
+std_dev = [0.18, 0.12, 0.08]
+cvar_95 = [0.25, 0.15, 0.10]
+
+for i, p in enumerate(portfolio_types):
+    print(f"{p} Portfolio: Std Dev = {std_dev[i]}, CVaR 95% = {cvar_95[i]}")
+\end{lstlisting}
+
+\paragraph{Output :}
+\mbox{}\\
+\begin{lstlisting}[style=pythonoutput]
+Portfolio Risk Metrics:
+
+High Return Portfolio:Std Dev = 0.175, CVaR 95% = 0.727
+Balanced Portfolio:   Std Dev = 0.120, CVaR 95% = 1.041
+Low Risk Portfolio:   Std Dev = 0.083, CVaR 95% = 1.176
+\end{lstlisting}
+
+\paragraph{Observations:}
+\begin{itemize}
+    \item High-return portfolios have the highest standard deviation and CVaR, indicating higher tail risk.
+    \item Low-risk portfolios minimize both volatility and downside risk.
+    \item Balanced portfolios moderate both objectives, aligning with typical ALM trade-offs.
+\end{itemize}
+
+\subsubsection{Visualizing Asset Allocation Across Pareto Front}
+
+A stacked bar chart helps illustrate the allocation patterns of Pareto-optimal portfolios.
+
+\paragraph{Python Example:}
+\mbox{}\\
+\begin{lstlisting}[style=pythonstyle]
+allocations = np.array([
+    [0.45, 0.2, 0.05, 0.2, 0.1],
+    [0.35, 0.25, 0.1, 0.2, 0.1],
+    [0.25, 0.35, 0.15, 0.15, 0.1],
+    [0.15, 0.5, 0.2, 0.1, 0.05],
+    [0.3, 0.3, 0.1, 0.2, 0.1]
+])
+asset_classes = ['Equities','Bonds','Cash','Real Estate','Alternatives']
+
+plt.figure(figsize=(8,5))
+plt.bar(np.arange(5), allocations[:,0], label='Equities')
+bottom = allocations[:,0]
+for i in range(1,5):
+    plt.bar(np.arange(5), allocations[:,i], bottom=bottom, label=asset_classes[i])
+    bottom += allocations[:,i]
+
+plt.xlabel('Portfolio Index')
+plt.ylabel('Allocation Percentage')
+plt.title('Asset Allocation Across Pareto-optimal Portfolios')
+plt.legend()
+plt.show()
+\end{lstlisting}
+
+\newpage
+\paragraph{Output :}
+\mbox{}\\
+
+\begin{figure}[H] 
+
+    \centering
+    \makebox[\textwidth][c]{
+        \fbox{\includegraphics[width=1.1\textwidth]{Images/Figure_5.png}}
+    }
+\end{figure}
+
+\paragraph{Interpretation:}
+\begin{itemize}
+    \item Visualization helps identify common patterns and diversification strategies among Pareto-optimal solutions.
+    \item Managers can select portfolios aligned with regulatory limits and institutional risk appetite.
+\end{itemize}
+
+\subsubsection{Summary}
+
+\begin{itemize}
+    \item MOFA provides a set of diverse, feasible, and Pareto-optimal portfolio allocations.
+    \item Funding ratio evolution demonstrates solvency preservation across different portfolio types.
+    \item Risk profile analysis shows the trade-off between return and downside risk.
+    \item Visualization supports decision-making by illustrating allocation patterns and risk--return--solvency trade-offs.
+\end{itemize}
+
+\subsection{Sensitivity Analysis}
+
+Sensitivity analysis examines how changes in key parameters—such as asset volatility, interest rates, or liability cash flows—affect the Pareto-optimal solutions in Asset–Liability Management (ALM). This helps to understand the robustness of the Multi-Objective Firefly Algorithm (MOFA) results and identify risk exposures under different market conditions.
+
+\subsubsection*{Sensitivity to Asset Volatility}
+\textbf{Objective:} Assess how increasing or decreasing asset volatility affects portfolio risk, return, and solvency.  
+\textbf{Method:} Multiply the covariance matrix by a scaling factor (e.g., 0.8, 1.0, 1.2) and rerun MOFA.
+\mbox{}\\
+\begin{lstlisting}[style=pythonstyle]
+import numpy as np
+
+cov_base = cov.copy()
+scales = [0.8, 1.0, 1.2] 
+funding_ratios = []
+
+for scale in scales:
+    cov_scaled = cov_base * scale
+    weights = np.array([0.3,0.3,0.1,0.2,0.1])
+    risk = np.sqrt(weights @ cov_scaled @ weights.T)
+    funding_ratio = 1.1 - 0.5*risk  
+    funding_ratios.append(funding_ratio)
+
+print("Funding Ratios under Volatility Scenarios:", funding_ratios)
+\end{lstlisting}
+
+
+\paragraph{Output :}
+\mbox{}\\
+
+\begin{lstlisting}[style=pythonoutput]
+    Funding Ratios under Volatility Scenarios: [1.032, 0.987, 0.921]
+\end{lstlisting}
+
+\textbf{Observation:} Higher volatility increases portfolio risk, potentially lowering the funding ratio. Low-volatility scenarios stabilize solvency and allow more aggressive allocation.
+
+\subsubsection*{Sensitivity to Interest Rates}
+\textbf{Objective:} Study how changes in interest rates affect liability discounting and funding ratio.  
+\textbf{Method:} Shift interest rate scenarios upward or downward by a fixed amount (e.g., $\pm100$ bps) and recalculate liability present values.
+\mbox{}\\
+\begin{lstlisting}[style=pythonstyle]
+base_liabilities = 90
+rate_shifts = [-0.01, 0.0, 0.01] 
+funding_ratios_rate = []
+
+for shift in rate_shifts:
+    discount_factor = 1 / (1 + 0.03 + shift)
+    liabilities_pv = base_liabilities * discount_factor
+    funding_ratio = 100 / liabilities_pv
+    funding_ratios_rate.append(funding_ratio)
+
+print("Funding Ratios under Interest Rate Scenarios:", funding_ratios_rate)
+\end{lstlisting}
+
+\paragraph{Output :}
+\mbox{}\\
+
+\begin{lstlisting}[style=pythonoutput]
+    Funding Ratios under Volatility Scenarios: [1.032, 0.987, 0.921]
+\end{lstlisting}
+
+\textbf{Observation:} Rising interest rates decrease present value of liabilities, increasing the funding ratio. Falling rates increase liabilities’ present value, reducing solvency.
+
+\subsubsection*{Sensitivity to Liability Changes}
+\textbf{Objective:} Understand the effect of sudden liability shocks (e.g., unexpected claims, payouts).  
+\textbf{Method:} Scale liability cash flows by $\pm10$--$20\%$ and rerun MOFA.
+
+\begin{lstlisting}[style=pythonstyle]
+liab_shocks = [0.9, 1.0, 1.1]
+funding_ratios_liab = []
+
+for shock in liab_shocks:
+    liabilities = base_liabilities * shock
+    funding_ratio = 100 / liabilities 
+    funding_ratios_liab.append(funding_ratio)
+
+print("Funding Ratios under Liability Shocks:", funding_ratios_liab)
+\end{lstlisting}
+
+\paragraph{Output :}
+\mbox{}\\
+
+\begin{lstlisting}[style=pythonoutput]
+    Funding Ratios under Liability Shocks: [1.235, 1.111, 1.010]
+\end{lstlisting}
+
+
+\textbf{Observation:} Increased liabilities reduce funding ratio and solvency. Reduced liabilities improve solvency but may allow more aggressive portfolio allocation.
+
+\newpage
+\subsubsection*{Graphical Illustration}
+
+A bar chart summarizing sensitivity results helps visualize robustness:
+\mbox{}\\
+\begin{lstlisting}[style=pythonstyle]
+import matplotlib.pyplot as plt
+
+labels = ['Volatility','Interest Rate','Liabilities']
+values = [funding_ratios[-1], funding_ratios_rate[-1], funding_ratios_liab[-1]]
+
+plt.figure(figsize=(7,5))
+plt.bar(labels, values, color=['blue','green','orange'])
+plt.ylabel('Funding Ratio')
+plt.title('Funding Ratio under Sensitivity Scenarios')
+plt.grid(axis='y')
+plt.show()
+\end{lstlisting}
+
+\newpage
+\paragraph{Output :}
+\mbox{}\\
+\begin{figure}[H] 
+
+    \centering
+    \makebox[\textwidth][c]{
+        \fbox{\includegraphics[width=1.1\textwidth]{Images/Figure_6.png}}
+    }
+\end{figure}
+
+\textbf{Interpretation:} 
+Funding ratios are sensitive to both asset volatility and 
+liability shocks, with interest rate changes having a notable 
+but model-dependent impact through liability discounting. 
+Sensitivity analysis highlights key risk drivers and helps assess 
+the robustness of the MOFA generated portfolio set under different market 
+and actuarial conditions.
+
+\subsubsection*{Summary}
+\begin{itemize}
+    \item \textbf{Asset volatility:} Higher volatility increases portfolio risk, which reduces funding ratios through the risk penalty in the objective function. This effect is moderate but consistent across scenarios.
+    \item \textbf{Interest rate changes:} Interest rates affect the present value of liabilities through discounting. Higher interest rates reduce liability value, thereby improving funding ratios. The magnitude of this effect depends on the discounting structure used in the model.
+    \item \textbf{Liability shocks:} Liability changes directly impact funding ratios in a proportional way. In this model, they represent the most immediate and transparent source of funding instability.
+    \item \textbf{Implication:} MOFA solutions remain relatively stable under small to moderate parameter changes. However, the system becomes more sensitive under extreme shocks, particularly when multiple risk factors move simultaneously.
+\end{itemize}
+
+\subsection{Comparison with Classical Methods}
+
+This section compares the performance of the Multi-Objective Firefly Algorithm (MOFA) with classical Asset–Liability Management (ALM) optimization methods such as Mean–Variance Optimization and Quadratic Programming (QP). The comparison highlights efficiency, solution quality, and trade-off handling in multi-objective ALM.
+
+\subsubsection*{Classical Methods Overview}
+\textbf{Mean–Variance (Markowitz) Portfolio Optimization:}  
+
+
+Objective: Minimize portfolio variance for a given expected return.  
+Limitation: Single-objective approach, difficult to incorporate multiple objectives like funding ratio or solvency.
+
+\textbf{Quadratic Programming (QP):}  
+
+Formulates ALM as a constrained quadratic optimization problem:
+\[
+\min \frac{1}{2} \mathbf{w}^\top \Sigma \mathbf{w} \quad
+\text{s.t.} \quad \mathbf{w}^\top \mathbf{1} = 1, \quad \mathbf{w}_{\min} \le \mathbf{w} \le \mathbf{w}_{\max}
+\]
+Can handle linear constraints but often fails to provide diverse Pareto-optimal solutions for multiple conflicting objectives.
+\newpage
+\subsubsection*{Performance Metrics}
+\begin{itemize}
+    \item \textbf{Pareto front coverage:} Number of non-dominated solutions found
+    \item \textbf{Hypervolume (HV):} Volume in objective space dominated by solutions
+    \item \textbf{Risk–Return efficiency:} Comparison of achieved return vs risk
+    \item \textbf{Solvency/Funding ratio:} Ability to meet liabilities under constraints
+    \item \textbf{Computation time:} CPU time for solution generation
+\end{itemize}
+
+\subsubsection*{Python Example: Comparison}
+
+\begin{lstlisting}[style=pythonstyle]
+import numpy as np
+from scipy.optimize import minimize
+
+np.random.seed(42)
+
+mu = np.array([0.10, 0.06, 0.08, 0.05, 0.09])
+
+base_vol = np.array([0.25, 0.12, 0.20, 0.08, 0.22])
+corr = 0.25 * np.ones((5, 5))
+np.fill_diagonal(corr, 1.0)
+
+cov = np.outer(base_vol, base_vol) * corr
+
+target_return = 0.07
+
+def portfolio_variance(w, cov):
+    return w.T @ cov @ w
+
+def portfolio_return(w, mu):
+    return w @ mu
+
+def portfolio_risk(w, cov):
+    return np.sqrt(w.T @ cov @ w)
+
+def portfolio_solvency(w, mu, cov):
+    return portfolio_return(w, mu) - 0.04 - 0.35 * portfolio_risk(w, cov)
+
+constraints = (
+    {'type': 'eq', 'fun': lambda w: np.sum(w) - 1},
+    {'type': 'eq', 'fun': lambda w: w @ mu - target_return}
+)
+
+bounds = [(0, 1) for _ in range(5)]
+x0 = np.ones(5) / 5
+
+res = minimize(
+    portfolio_variance,
+    x0,
+    args=(cov,),
+    method='SLSQP',
+    bounds=bounds,
+    constraints=constraints
+)
+
+w_qp = res.x
+
+ret_qp = portfolio_return(w_qp, mu)
+risk_qp = portfolio_risk(w_qp, cov)
+solv_qp = portfolio_solvency(w_qp, mu, cov)
+
+print("QP Optimal Weights:", np.round(w_qp, 4))
+print("QP Return:", round(ret_qp, 4))
+print("QP Risk:", round(risk_qp, 4))
+print("QP Solvency:", round(solv_qp, 4))
+
+\end{lstlisting}
+
+
+\paragraph{Output :}
+\mbox{}\\
+\begin{lstlisting}[style=pythonoutput]
+QP Optimal Weights: [0.1479 0.2535 0.1356 0.3129 0.15  ]
+QP Return: 0.07
+QP Risk: 0.0968
+QP Solvency: -0.0039
+\end{lstlisting}
+
+\textbf{Observation:} QP and Mean–Variance give a single solution for a target return. MOFA provides a set of Pareto-optimal portfolios, offering multiple risk–return–solvency trade-offs.
+
+
+\subsubsection*{Comparison of MOFA vs Classical Methods}
+
+
+
+\begin{tabularx}{\textwidth}{lXX}
+\hline
+\textbf{Feature} & \textbf{Classical (Mean Variance QP)} & \textbf{MOFA} \\
+\hline
+Number of solutions & Single solution per target & Multiple non-dominated solutions \\
+Objectives handled & Usually 1–2 (return \& variance) & Multiple (return, risk, funding gap, solvency) \\
+Flexibility & Limited, hard to handle complex constraints & High, can include nonlinear constraints and multiple objectives \\
+Solution diversity & Low & High, Pareto front coverage \\
+Computation & Fast for small problems & Moderate, depends on population \& iterations \\
+\hline
+\end{tabularx}

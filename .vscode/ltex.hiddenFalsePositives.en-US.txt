@@ -1,0 +1,1 @@
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QAmong these, the Firefly Algorithm (FA) introduced by Xin-She Yang in 2008 stands out for its simplicity, efficiency, and ability to escape local optima.\\E$"}

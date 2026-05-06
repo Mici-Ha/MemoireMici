@@ -1,0 +1,183 @@
+\contentsline {section}{\numberline {1}Introduction}{6}{}%
+\contentsline {subsection}{\numberline {1.1}Background and Motivation}{6}{}%
+\contentsline {subsection}{\numberline {1.2}Problem Statement}{6}{}%
+\contentsline {subsection}{\numberline {1.3}Research Objectives}{7}{}%
+\contentsline {section}{\numberline {2}Literature Review and Theoretical Framework}{7}{}%
+\contentsline {subsection}{\numberline {2.1}Fundamentals of Portfolio Theory}{7}{}%
+\contentsline {subsubsection}{\numberline {2.1.1}The Mean–Variance Model}{8}{}%
+\contentsline {subsubsection}{\numberline {2.1.2}Capital Asset Pricing Model (CAPM)}{8}{}%
+\contentsline {subsubsection}{\numberline {2.1.3}Risk Measures}{9}{}%
+\contentsline {paragraph}{Variance and Standard Deviation}{9}{}%
+\contentsline {paragraph}{Value at Risk (VaR)}{9}{}%
+\contentsline {paragraph}{Conditional Value at Risk (CVaR)}{9}{}%
+\contentsline {subsection}{\numberline {2.2}Asset–Liability Management (ALM)}{10}{}%
+\contentsline {subsubsection}{\numberline {2.2.1}Definition and Objectives}{10}{}%
+\contentsline {subsubsection}{\numberline {2.2.2}Static vs Dynamic ALM}{10}{}%
+\contentsline {subsubsection}{\numberline {2.2.3}Balance Sheet Perspective}{11}{}%
+\contentsline {subsubsection}{\numberline {2.2.4}Solvency Constraints}{11}{}%
+\contentsline {subsection}{\numberline {2.3}Classical Optimization Methods in ALM}{11}{}%
+\contentsline {subsubsection}{\numberline {2.3.1}Linear Programming (LP)}{11}{}%
+\contentsline {subsubsection}{\numberline {2.3.2}Quadratic Programming (QP)}{13}{}%
+\contentsline {subsubsection}{\numberline {2.3.3}Stochastic Programming}{14}{}%
+\contentsline {subsubsection}{\numberline {2.3.4}Dynamic Programming}{15}{}%
+\contentsline {subsubsection}{\numberline {2.3.5}Scalarization Techniques in Multi-Objective ALM}{16}{}%
+\contentsline {paragraph}{1. Weighted Sum Method}{16}{}%
+\contentsline {paragraph}{2. $\epsilon $-Constraint Method}{16}{}%
+\contentsline {subsubsection}{\numberline {2.3.6}Overall Limitations of Classical Methods in ALM}{16}{}%
+\contentsline {subsection}{\numberline {2.4}Transition to Metaheuristics}{17}{}%
+\contentsline {subsection}{\numberline {2.5}Firefly Algorithm: Theoretical Foundations}{17}{}%
+\contentsline {subsubsection}{\numberline {2.5.1}Origin of the Firefly Algorithm}{17}{}%
+\contentsline {subsubsection}{\numberline {2.5.2}Biological Inspiration}{18}{}%
+\contentsline {subsubsection}{\numberline {2.5.3}Mathematical Formulation}{19}{}%
+\contentsline {subsubsection}{\numberline {2.5.4}Single-Objective vs Multi-Objective Firefly Algorithm}{20}{}%
+\contentsline {subsubsection}{\numberline {2.5.5}Applications in Finance and Engineering}{21}{}%
+\contentsline {section}{\numberline {3}ALM Problem Modeling and Mathematical Formulation}{22}{}%
+\contentsline {subsection}{\numberline {3.1}Description of Assets}{22}{}%
+\contentsline {subsubsection}{\numberline {3.1.1}Asset Classes}{22}{}%
+\contentsline {subsubsection}{\numberline {3.1.2}Expected Returns}{23}{}%
+\contentsline {subsubsection}{\numberline {3.1.3}Covariance Structure}{23}{}%
+\contentsline {subsection}{\numberline {3.2}Description of Liabilities}{24}{}%
+\contentsline {subsubsection}{\numberline {3.2.1}Cash Flow Structure}{24}{}%
+\contentsline {subsubsection}{\numberline {3.2.2}Duration and Sensitivity}{25}{}%
+\contentsline {subsubsection}{\numberline {3.2.3}Discounting}{25}{}%
+\contentsline {subsection}{\numberline {3.3}Balance Sheet Dynamics}{26}{}%
+\contentsline {subsubsection}{\numberline {3.3.1}Evolution of Assets}{26}{}%
+\contentsline {subsubsection}{\numberline {3.3.2}Evolution of Liabilities}{27}{}%
+\contentsline {subsubsection}{\numberline {3.3.3}Funding Ratio}{27}{}%
+\contentsline {subsubsection}{\numberline {3.3.4}Interaction Between Assets and Liabilities}{28}{}%
+\contentsline {subsection}{\numberline {3.4}Objective Functions (Multi-Objective Formulation)}{28}{}%
+\contentsline {subsubsection}{\numberline {3.4.1}Maximization of Expected Return}{28}{}%
+\contentsline {subsubsection}{\numberline {3.4.2}Minimization of Portfolio Risk}{29}{}%
+\contentsline {subsubsection}{\numberline {3.4.3}Minimization of the Funding Gap}{29}{}%
+\contentsline {subsubsection}{\numberline {3.4.4}Maximization of the Solvency Ratio}{30}{}%
+\contentsline {subsubsection}{\numberline {3.4.5}Multi-Objective Optimization Perspective}{30}{}%
+\contentsline {subsection}{\numberline {3.5}Constraints}{31}{}%
+\contentsline {subsubsection}{\numberline {3.5.1}Budget Constraint}{31}{}%
+\contentsline {subsubsection}{\numberline {3.5.2}Regulatory Constraints}{31}{}%
+\contentsline {paragraph}{Minimum solvency ratio requirement:}{32}{}%
+\contentsline {paragraph}{Capital adequacy constraint:}{32}{}%
+\contentsline {paragraph}{Asset class limits:}{32}{}%
+\contentsline {subsubsection}{\numberline {3.5.3}Allocation Bounds}{32}{}%
+\contentsline {subsubsection}{\numberline {3.5.4}Liquidity Constraints}{33}{}%
+\contentsline {subsubsection}{\numberline {3.5.5}Additional Practical Constraints}{33}{}%
+\contentsline {paragraph}{Transaction cost constraint:}{33}{}%
+\contentsline {paragraph}{Turnover constraint:}{33}{}%
+\contentsline {paragraph}{No short-selling constraint:}{33}{}%
+\contentsline {paragraph}{Duration matching constraint:}{33}{}%
+\contentsline {subsubsection}{\numberline {3.5.6}Summary of Constraints}{34}{}%
+\contentsline {subsection}{\numberline {3.6}Multi-Objective ALM Formulation}{34}{}%
+\contentsline {subsubsection}{\numberline {3.6.1}Vector Optimization Form}{35}{}%
+\contentsline {subsubsection}{\numberline {3.6.2}Feasible Solution Space}{35}{}%
+\contentsline {subsubsection}{\numberline {3.6.3}Pareto Dominance Definition}{36}{}%
+\contentsline {subsubsection}{\numberline {3.6.4}Pareto Optimality}{36}{}%
+\contentsline {subsubsection}{\numberline {3.6.5}Interpretation in ALM Context}{36}{}%
+\contentsline {subsubsection}{\numberline {3.6.6}Final Mathematical Formulation}{37}{}%
+\contentsline {subsubsection}{\numberline {3.6.7}Link with Optimization Algorithm}{37}{}%
+\contentsline {section}{\numberline {4}Firefly-Based Optimization Methodology}{38}{}%
+\contentsline {subsection}{\numberline {4.1}Scenario Generation}{38}{}%
+\contentsline {subsubsection}{\numberline {4.1.1}Role of Scenario Generation in ALM}{38}{}%
+\contentsline {subsubsection}{\numberline {4.1.2}Monte Carlo Simulation Framework}{38}{}%
+\contentsline {subsubsection}{\numberline {4.1.3}Interest Rate Scenarios}{39}{}%
+\contentsline {paragraph}{Vasicek model:}{39}{}%
+\contentsline {paragraph}{Cox Ingersoll Ross (CIR) model:}{39}{}%
+\contentsline {subsubsection}{\numberline {4.1.4}Asset Return Scenarios}{40}{}%
+\contentsline {subsubsection}{\numberline {4.1.5}Liability Scenarios}{41}{}%
+\contentsline {subsubsection}{\numberline {4.1.6}Scenario Tree vs Scenario Paths}{41}{}%
+\contentsline {subsubsection}{\numberline {4.1.7}Number of Scenarios and Trade-Offs}{42}{}%
+\contentsline {subsubsection}{\numberline {4.1.8}Output of Scenario Generation}{42}{}%
+\contentsline {subsubsection}{\numberline {4.1.9}Link with Optimization}{42}{}%
+\contentsline {paragraph}{Expected return:}{42}{}%
+\contentsline {paragraph}{Other measures:}{43}{}%
+\contentsline {subsection}{\numberline {4.2}Standard Firefly Algorithm}{43}{}%
+\contentsline {subsubsection}{\numberline {4.2.1}Basic Principles}{43}{}%
+\contentsline {subsubsection}{\numberline {4.2.2}Light Intensity Definition}{44}{}%
+\contentsline {subsubsection}{\numberline {4.2.3}Attractiveness Function}{44}{}%
+\contentsline {subsubsection}{\numberline {4.2.4}Distance Metric}{45}{}%
+\contentsline {subsubsection}{\numberline {4.2.5}Movement Equation}{45}{}%
+\contentsline {subsubsection}{\numberline {4.2.6}Randomization Term}{45}{}%
+\contentsline {subsubsection}{\numberline {4.2.7}Parameter Calibration}{46}{}%
+\contentsline {subsubsection}{\numberline {4.2.8}Constraint Handling}{46}{}%
+\contentsline {paragraph}{Penalty function:}{46}{}%
+\contentsline {paragraph}{Other methods:}{46}{}%
+\contentsline {subsubsection}{\numberline {4.2.9}Advantages of the Firefly Algorithm}{46}{}%
+\contentsline {subsubsection}{\numberline {4.2.10}Limitations}{47}{}%
+\contentsline {subsubsection}{\numberline {4.2.11}Transition to Multi-Objective Version}{47}{}%
+\contentsline {subsection}{\numberline {4.3}Multi-Objective Firefly Algorithm (MOFA)}{47}{}%
+\contentsline {subsubsection}{\numberline {4.3.1}Motivation for Multi Objective Extension}{48}{}%
+\contentsline {subsubsection}{\numberline {4.3.2}Pareto-Based Brightness Definition}{48}{}%
+\contentsline {subsubsection}{\numberline {4.3.3}Adaptation of Movement Rule}{48}{}%
+\contentsline {subsubsection}{\numberline {4.3.4}Non-Dominated Sorting}{49}{}%
+\contentsline {subsubsection}{\numberline {4.3.5}Archive of Non-Dominated Solutions}{49}{}%
+\contentsline {subsubsection}{\numberline {4.3.6}Diversity Preservation Mechanisms}{50}{}%
+\contentsline {subsubsection}{\numberline {4.3.7}Selection Strategy}{50}{}%
+\contentsline {subsubsection}{\numberline {4.3.8}Handling Constraints in MOFA}{50}{}%
+\contentsline {subsubsection}{\numberline {4.3.9}Advantages of MOFA in ALM}{51}{}%
+\contentsline {subsubsection}{\numberline {4.3.10}Limitations}{51}{}%
+\contentsline {subsubsection}{\numberline {4.3.11}Transition to Algorithm Workflow}{51}{}%
+\contentsline {subsection}{\numberline {4.4}Algorithm Workflow}{51}{}%
+\contentsline {subsubsection}{\numberline {4.4.1}Step 1: Initialization}{51}{}%
+\contentsline {subsubsection}{\numberline {4.4.2}Step 2: Evaluation}{52}{}%
+\contentsline {subsubsection}{\numberline {4.4.3}Step 3: Movement}{52}{}%
+\contentsline {subsubsection}{\numberline {4.4.4}Step 4: Update Archive}{53}{}%
+\contentsline {subsubsection}{\numberline {4.4.5}Step 5: Pareto Filtering}{53}{}%
+\contentsline {subsubsection}{\numberline {4.4.6}Step 6: Termination}{53}{}%
+\contentsline {subsubsection}{\numberline {4.4.7}Summary of the MOFA Workflow}{54}{}%
+\contentsline {subsubsection}{\numberline {4.4.8}Flowchart of the Algorithm}{54}{}%
+\contentsline {subsubsection}{\numberline {4.4.9}Key Features of the Workflow}{55}{}%
+\contentsline {subsection}{\numberline {4.5}Implementation Details}{55}{}%
+\contentsline {subsubsection}{\numberline {4.5.1}Programming Environment}{55}{}%
+\contentsline {subsubsection}{\numberline {4.5.2}Algorithm Parameters}{56}{}%
+\contentsline {subsubsection}{\numberline {4.5.3}Computational Complexity}{56}{}%
+\contentsline {subsubsection}{\numberline {4.5.4}Constraint Handling}{56}{}%
+\contentsline {subsubsection}{\numberline {4.5.5}Python Implementation Example}{57}{}%
+\contentsline {paragraph}{Output :}{60}{}%
+\contentsline {subsubsection}{\numberline {4.5.6}Key Notes}{61}{}%
+\contentsline {section}{\numberline {5}Simulation Setup}{61}{}%
+\contentsline {subsection}{\numberline {5.1}Data Description}{61}{}%
+\contentsline {subsubsection}{\numberline {5.1.1}Assets}{61}{}%
+\contentsline {subsubsection}{\numberline {5.1.2}Liabilities}{62}{}%
+\contentsline {subsubsection}{\numberline {5.1.3}Initial Balance Sheet}{62}{}%
+\contentsline {subsubsection}{\numberline {5.1.4}Model Parameters}{63}{}%
+\contentsline {subsubsection}{\numberline {5.1.5}Scenario Generation}{63}{}%
+\contentsline {subsubsection}{\numberline {5.1.6}Initialization of Portfolios}{63}{}%
+\contentsline {subsubsection}{\numberline {5.1.7}Summary}{64}{}%
+\contentsline {subsection}{\numberline {5.2}Convergence Analysis}{64}{}%
+\contentsline {subsubsection}{\numberline {5.2.1}Metrics for Convergence}{64}{}%
+\contentsline {subsubsection}{\numberline {5.2.2}Convergence Behavior}{65}{}%
+\contentsline {subsubsection}{\numberline {5.2.3}Example Convergence Plot}{65}{}%
+\contentsline {paragraph}{Output :}{66}{}%
+\contentsline {subsubsection}{\numberline {5.2.4}Speed of Convergence}{66}{}%
+\contentsline {subsubsection}{\numberline {5.2.5}Summary}{67}{}%
+\contentsline {subsection}{\numberline {5.3}Pareto Front Analysis}{67}{}%
+\contentsline {subsubsection}{\numberline {5.3.1}Understanding the Pareto Front}{67}{}%
+\contentsline {subsubsection}{\numberline {5.3.2}Visualization}{68}{}%
+\contentsline {paragraph}{2D Trade-Off Example: Return vs Risk}{68}{}%
+\contentsline {paragraph}{Output :}{69}{}%
+\contentsline {subsubsection}{\numberline {5.3.3}Multi-Objective Trade-Offs}{69}{}%
+\contentsline {paragraph}{3D Visualization (For Three Objectives)}{70}{}%
+\contentsline {paragraph}{Output :}{71}{}%
+\contentsline {subsubsection}{\numberline {5.3.4}Interpretation}{71}{}%
+\contentsline {subsubsection}{\numberline {5.3.5}Summary}{72}{}%
+\contentsline {subsection}{\numberline {5.4}Asset--Liability Allocation Results}{72}{}%
+\contentsline {subsubsection}{\numberline {5.4.1}Optimal Portfolio Allocations}{72}{}%
+\contentsline {paragraph}{Observations:}{72}{}%
+\contentsline {subsubsection}{\numberline {5.4.2}Funding Ratio Evolution}{73}{}%
+\contentsline {paragraph}{Python Example:}{73}{}%
+\contentsline {paragraph}{Output :}{74}{}%
+\contentsline {paragraph}{Interpretation:}{74}{}%
+\contentsline {subsubsection}{\numberline {5.4.3}Risk Profile Analysis}{75}{}%
+\contentsline {paragraph}{Python Example:}{75}{}%
+\contentsline {paragraph}{Output :}{75}{}%
+\contentsline {paragraph}{Observations:}{75}{}%
+\contentsline {subsubsection}{\numberline {5.4.4}Visualizing Asset Allocation Across Pareto Front}{75}{}%
+\contentsline {paragraph}{Python Example:}{76}{}%
+\contentsline {paragraph}{Output :}{77}{}%
+\contentsline {paragraph}{Interpretation:}{77}{}%
+\contentsline {subsubsection}{\numberline {5.4.5}Summary}{77}{}%
+\contentsline {subsection}{\numberline {5.5}Sensitivity Analysis}{78}{}%
+\contentsline {paragraph}{Output :}{78}{}%
+\contentsline {paragraph}{Output :}{79}{}%
+\contentsline {paragraph}{Output :}{80}{}%
+\contentsline {paragraph}{Output :}{82}{}%
+\contentsline {subsection}{\numberline {5.6}Comparison with Classical Methods}{83}{}%
+\contentsline {paragraph}{Output :}{85}{}%

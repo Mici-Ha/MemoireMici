@@ -1,0 +1,518 @@
+\section{Literature Review and Theoretical Framework}
+\subsection{Fundamentals of Portfolio Theory}
+The foundation of any asset-liability optimization problem lies in the
+classical portfolio selection literature.
+These models were established in the mid-20th century and remain central to
+financial optimization and Asset–Liability Management.
+
+\subsubsection{The Mean–Variance Model}
+Harry Markowitz introduced Modern Portfolio Theory (MPT) in 1952,
+ revolutionizing investment management. The key idea is diversification:
+  investors should not consider assets in isolation but rather as components 
+  of a portfolio.
+The Mean–Variance framework assumes that investors:
+\begin{itemize}
+    \item Seek to maximize expected return.
+    \item Seek to minimize portfolio variance (risk)
+    \item Are rational and risk-averse
+\end{itemize}
+The portfolio expected return is:
+\begin{equation}
+    E(R_p) = \sum_{i=1}^{n} w_i E(R_i)
+\end{equation}
+and The portfolio variance is:
+\begin{equation}
+    \sigma_p^2 = \sum_{i=1}^{n} \sum_{j=1}^{n} w_i w_j \sigma_{ij}
+\end{equation}
+Where:
+\begin{itemize}
+    \item $w_i$ is the weight of asset $i$ in the portfolio.
+    \item $E(R_i)$ is the expected return of asset $i$.
+    \item $\sigma_{ij}$ is the covariance between assets $i$ and $j$.
+\end{itemize}
+
+The efficient frontier represents the set of optimal portfolios
+ offering the highest return for a given level of risk.
+
+Although powerful, the model assumes normally distributed returns
+ and static one-period decisions, which limits its direct application 
+ in dynamic ALM environments.
+
+\subsubsection{Capital Asset Pricing Model (CAPM)}
+William F. Sharpe extended portfolio theory through the Capital Asset Pricing Model (CAPM),
+linking expected return to systematic risk.
+
+The CAPM equation:
+\begin{equation}
+    E(R_i) = R_f + \beta_i (E(R_m) - R_f)
+\end{equation}
+Where:
+\begin{itemize}
+    \item $E(R_i)$ is the expected return of asset $i$.
+    \item $R_f$ is the risk-free rate.
+    \item $\beta_i$ is the beta of asset $i$, measuring its sensitivity to market movements.
+    \item $E(R_m)$ is the expected return of the market portfolio.
+\end{itemize}
+CAPM introduces the idea that only systematic risk is priced. However, in ALM contexts, 
+liabilities introduce additional non-market risks 
+(interest rate risk, longevity risk), which CAPM does not capture.
+
+\subsubsection{Risk Measures}
+
+Risk measurement plays a fundamental role in both portfolio theory and Asset--Liability Management (ALM), as it quantifies uncertainty and potential losses associated with financial positions.
+
+\paragraph{Variance and Standard Deviation}
+
+Variance and its square root, the standard deviation, are classical dispersion-based risk measures widely used in Mean--Variance optimization. They capture the variability of returns around their expected value, implicitly assuming symmetric risk.
+
+\paragraph{Value at Risk (VaR)}
+
+Value at Risk (VaR) is a widely used quantile-based risk measure defined as:
+\begin{equation}
+\mathrm{VaR}_{\alpha} = \inf \left\{ x : \mathbb{P}(L \le x) \ge \alpha \right\}
+\end{equation}
+
+It represents the maximum potential loss that will not be exceeded with probability $\alpha$ over a given time horizon. Despite its popularity, VaR is not a coherent risk measure, as it fails to satisfy subadditivity and does not account for the magnitude of extreme losses beyond the threshold.
+
+\paragraph{Conditional Value at Risk (CVaR)}
+
+Conditional Value at Risk (CVaR), also known as Expected Shortfall, addresses the limitations of VaR and is defined as:
+\begin{equation}
+\mathrm{CVaR}_{\alpha} = \mathbb{E}\left[ L \mid L > \mathrm{VaR}_{\alpha} \right]
+\end{equation}
+
+CVaR measures the expected loss given that the loss exceeds the VaR level, thereby capturing tail risk more effectively. It is a coherent risk measure and is widely adopted in regulatory frameworks as well as in ALM and portfolio optimization.
+
+\subsection{Asset–Liability Management (ALM)}
+\subsubsection{Definition and Objectives}
+Asset–Liability Management (ALM) is a strategic framework designed to coordinate assets and liabilities to ensure long-term solvency and profitability.
+
+ALM is particularly critical for:
+\begin{itemize}
+    \item Pension Funds: To meet future pension obligations.
+    \item Insurance Companies: To cover claims and policyholder benefits.
+    \item Banks: To manage interest rate risk and liquidity.
+\end{itemize}
+The main objectives are:
+\begin{itemize}
+    \item Ensure that assets are sufficient to cover liabilities.
+    \item Optimize the risk-return profile of the asset portfolio.
+    \item Manage risks such as interest rate risk, credit risk, and liquidity risk.
+    \item maintain regulatory compliance and meet solvency requirements.
+\end{itemize}
+
+\subsubsection{Static vs Dynamic ALM}
+\textbf{Static ALM}
+\begin{itemize}
+    \item Single-period optimization
+    \item Fixed liabilities
+    \item Limited adaptability
+\end{itemize}
+\textbf{Dynamic ALM}
+\begin{itemize}
+    \item Multi-period optimization
+    \item Stochastic interest rates and liabilities
+    \item Adaptive strategies
+    \item Scenario-based modeling
+\end{itemize}
+Dynamic ALM better reflects real-world financial institutions but introduces significant computational complexity.
+
+\subsubsection{Balance Sheet Perspective}
+ALM focuses on the joint evolution of assets and liabilities.
+\begin{equation}
+    \text{Funding ratio} = \frac{\text{assets}}{\text{liabilities}}
+\end{equation}
+The funding ratio is a critical solvency indicator. A ratio below 1 indicates underfunding.
+Key balance sheet risks include:
+\begin{itemize}
+    \item Interest Rate Risk: Mismatch between asset and liability durations.
+    \item Longevity Risk: Uncertainty in life expectancy affecting pension liabilities.
+    \item Credit Risk: Default risk of assets backing liabilities.
+    \item Liquidity Risk: Inability to meet short-term obligations.
+\end{itemize}
+
+\subsubsection{Solvency Constraints}
+Regulatory frameworks impose capital adequacy requirements. Institutions must maintain sufficient capital buffers to absorb losses.
+Solvency constraints often take the form:
+\begin{equation}
+\mathrm{Assets}_t \ge \kappa \times \mathrm{Liabilities}_t
+\end{equation}
+Where $\kappa$ is a regulatory solvency coefficient.
+
+\subsection{Classical Optimization Methods in ALM}
+Classical optimization techniques constitute the traditional
+ analytical backbone of Asset–Liability Management.
+  Before the emergence of metaheuristic algorithms, 
+  ALM problems were primarily formulated within deterministic or stochastic 
+  mathematical programming frameworks. These methods remain important benchmarks
+   for evaluating more advanced optimization approaches.
+\subsubsection{Linear Programming (LP)}
+Linear Programming is one of the earliest tools used in ALM,
+ particularly for cash flow matching and immunization strategies.
+
+ A general LP formulation is:
+ \begin{equation}
+    \begin{aligned}
+        & \min_{x} && c^T x \\
+        & \text{subject to} && A x \le b \\
+        & && x \ge 0
+    \end{aligned}
+\end{equation}
+
+In ALM, LP is commonly used for:
+\begin{itemize}
+    \item Cash Flow Matching: Ensuring that asset cash flows align with liability payments.
+    \item Immunization: Structuring a portfolio to be insensitive to interest rate changes.
+    \item Duration Matching: Aligning the duration of assets and liabilities to manage interest rate risk.
+\end{itemize}
+Advantages:
+\begin{itemize}
+    \item Computationally efficient for linear problems.
+    \item Provides global optimality guarantees.
+    \item well-developed theory and software support.
+\end{itemize}
+limitations:
+\begin{itemize}
+    \item Assumes linear relationships, whereas financial returns and liabilities are often nonlinear.
+    \item Cannot directly incorporate variance-based or downside risk measures.
+    \item Does not naturally handle stochastic dynamics without significant reformulation.
+\end{itemize}
+Thus, LP is suitable for simplified ALM structures but insufficient for realistic multi-period stochastic environments.
+
+\subsubsection{Quadratic Programming (QP)}
+Quadratic Programming extends LP by allowing a quadratic objective function. It is particularly relevant for 
+Mean–Variance optimization derived from the work of Harry Markowitz.
+A standard QP form in portfolio optimization is:
+\begin{equation}
+\min_{x} \; \frac{1}{2} x^{\top} \Sigma x - \lambda \mu^{\top} x
+\end{equation}
+subject to:
+\begin{equation}
+\sum_{i=1}^{n} x_i = 1, \quad x_i
+\ge 0 \quad \forall i
+\end{equation}
+
+In ALM applications, QP allows:
+\begin{itemize}
+    \item Incorporation of covariance structures.
+    \item Risk-return trade-off modeling.
+    \item Basic solvency constraints.
+\end{itemize}
+Advantages:
+\begin{itemize}
+    \item Suitable for convex risk measures (variance).
+    \item Efficient numerical algorithms exist.
+    \item Produces unique global solutions under convexity.
+\end{itemize}
+Limitations:
+\begin{itemize}
+    \item Variance is symmetric and penalizes upside and downside deviations equally.
+    \item Liability structures are often nonlinear and time-dependent.
+    \item Regulatory capital constraints can introduce non-convexities.
+    \item Multi-objective problems require scalarization (e.g., weighted sum method), which may not capture the full Pareto frontier.
+\end{itemize}
+Therefore, while QP improves upon LP, it still struggles with
+ complex ALM formulations involving dynamic balance sheets 
+ and multiple conflicting objectives.
+
+
+\subsubsection{Stochastic Programming}
+Stochastic Programming (SP) was developed to explicitly account for uncertainty in financial decision-making.
+In ALM, uncertainties include:
+\begin{itemize}
+    \item Interest rate evolution
+    \item Asset return volatility
+    \item Inflation rates
+    \item Liability growth
+    \item Mortality or longevity risk
+\end{itemize}
+A typical multi-stage stochastic ALM model is:
+\begin{equation}
+\min_{x} \; \mathbb{E} \left[ \sum_{t=0}^{T} C_t \big( x_t, \xi_t \big) \right]
+\end{equation}
+subject to dynamic constraints:
+\begin{equation}
+x_{t+1} = f(x_t, \xi_t)
+\end{equation}
+where:
+\begin{itemize}
+    \item $x_t$ is the decision vector at time $t$.
+    \item $\xi_t$ represents the stochastic parameters (e.g., returns, interest rates).
+    \item $C_t$ is the cost function at time $t$.
+\end{itemize}
+
+Scenario-Based Modeling
+SP relies heavily on scenario trees that approximate uncertainty. These trees describe possible future states of:
+\begin{itemize}
+    \item Asset returns
+    \item Market returns
+    \item Liability cash flows
+\end{itemize}
+Advantages:
+\begin{itemize}
+    \item Realistic modeling of multi-period decisions.
+    \item Incorporates path dependency.
+    \item Incorporates path dependency.
+\end{itemize}
+Limitations:
+\begin{itemize}
+    \item Scenario Explosion Problem : 
+The number of scenarios grows exponentially with time horizon.
+    \item Curse of Dimensionality : 
+High-dimensional state variables make computation intractable.
+    \item Computational Complexity : 
+Large-scale ALM models can require extensive memory and time.
+    \item Model Risk : 
+Results heavily depend on scenario generation quality.
+\end{itemize}
+Because of these challenges, exact stochastic programming becomes impractical for highly complex multi-objective ALM problems.
+
+\subsubsection{Dynamic Programming}
+Dynamic Programming (DP) decomposes multi-period problems into sequential decision stages using Bellman’s principle of optimality.
+The Bellman equation:
+\begin{equation}
+V_t(x) = \min_{u_t} \Big\{ C_t(x, u_t) + \mathbb{E} \big[ V_{t+1}(x') \big] \Big\}
+\end{equation}
+Where:
+\begin{itemize}
+    \item $V_t(x)$ is the value function at time $t$ for state $x$.
+    \item $u_t$ is the control variable (decision) at time $t$.
+    \item $C_t$ is the cost function at time $t$.
+    \item $x'$ is the next state resulting from decision $u_t$ and stochastic factors.
+\end{itemize}
+Applications in ALM:
+\begin{itemize}
+    \item Optimal rebalancing policies.
+    \item Consumption–investment decisions.
+    \item Pension fund optimization.
+\end{itemize}
+Limitations:
+\begin{itemize}
+    \item Curse of Dimensionality : 
+State space grows exponentially with the number of assets and time periods.
+    \item Value function approximation is complex for high-dimensional problems.
+    \item Not well-suited for large-scale multi-objective settings without approximation techniques.
+\end{itemize}
+
+\subsubsection{Scalarization Techniques in Multi-Objective ALM}
+
+Classical optimization typically transforms multi-objective problems into single-objective ones using scalarization methods:
+
+\paragraph{1. Weighted Sum Method}
+\begin{equation}
+\min_{x} ; \sum_{i=1}^{m} w_i f_i(x)
+\end{equation}
+
+\paragraph{2. $\epsilon$-Constraint Method}
+
+Optimize one objective while bounding others.
+\begin{equation}
+\begin{aligned}
+& \min_{x} && f_1(x) \
+& \text{subject to} && f_i(x) \le \epsilon_i, \quad i=2,\ldots,m
+\end{aligned}
+\end{equation}
+
+Although mathematically elegant, these approaches:
+\begin{itemize}
+\item Require pre-defined preference weights.
+\item May fail to capture non-convex Pareto fronts.
+\item Often generate limited diversity in solutions.
+\end{itemize}
+
+\subsubsection{Overall Limitations of Classical Methods in ALM}
+Despite their strong theoretical foundation, classical optimization methods face structural challenges in modern ALM problems:
+\begin{itemize}
+    \item Nonlinear and non-convex objective functions
+    \item Multiple conflicting objectives
+    \item High-dimensional decision variables
+    \item Complex regulatory and liquidity constraints
+    \item Scenario-based uncertainty
+\end{itemize}
+These limitations create a methodological gap between theoretical optimization and practical ALM implementation.
+\subsection{Transition to Metaheuristics}
+The computational and structural limitations of LP, QP, stochastic programming, and dynamic programming have motivated the adoption of metaheuristic optimization techniques.
+Unlike classical methods, metaheuristics:
+\begin{itemize}
+    \item Do not require convexity
+    \item Can handle discontinuities
+    \item Naturally address multi-objective problems
+    \item Provide diverse Pareto-optimal solutions
+\end{itemize}
+This transition from deterministic mathematical programming to nature-inspired optimization represents a significant paradigm shift in financial optimization and sets the stage for the Firefly-based approach developed in this thesis.
+\subsection{Firefly Algorithm: Theoretical Foundations}
+\subsubsection{Origin of the Firefly Algorithm}
+
+The Firefly Algorithm (FA) is a nature-inspired metaheuristic optimization
+method which Xin-She Yang introduced in 2008. The algorithm simulates the 
+common behavior patterns which birds, fish, and insects display in their 
+natural movements. 
+The Firefly Algorithm was designed to solve complex optimization problems,
+ especially those characterized by non-linearity, multiple local optima,
+  and high-dimensional search spaces. The traditional optimization methods 
+  become ineffective when they encounter these types of problems because 
+  their operations require gradient data and they need to follow particular
+   mathematical rules.
+FA replicates how fireflies use their glowing signals to attract other
+ fireflies through their flashing pattern, which produces different light 
+ levels. The solution quality in optimization work corresponds to light 
+ intensity, which enables attraction to guide the search process toward 
+ superior solutions throughout the solution area. 
+Since its introduction, the Firefly Algorithm has been widely applied 
+in several domains such as engineering design, machine learning, energy 
+systems, and financial optimization.
+
+\subsubsection{Biological Inspiration}
+The Lampyridae insect family uses bioluminescence to create light flashes which 
+fireflies produce through their natural processes.
+ The flashing lights serve three functions which include helping fireflies
+  communicate and attracting mates and protecting themselves from predators.
+The Firefly Algorithm uses three fundamental principles which it derived from
+ studying this environmental system.
+ \begin{enumerate}
+    \item Unisex fireflies possess a special ability which enables them to
+ attract all other fireflies whom they encounter.
+    \item Attractiveness increases with brightness. A firefly with a
+ weaker light intensity will move toward a brighter one.
+ \item Light absorption by environmental materials causes brightness 
+to decrease as distance from the source increases.
+ \end{enumerate}
+In optimization terms:
+\begin{enumerate}
+    \item Each firefly represents a candidate solution.
+    \item The brightness corresponds to the objective function value.
+    \item Fireflies that produce brighter lights will drive the population towards 
+finding optimal solutions.
+\end{enumerate}
+
+The algorithm uses this mechanism to explore new search areas
+ while it also improves existing solutions through two methods 
+ of exploration and exploitation.
+
+ \subsubsection{Mathematical Formulation}
+In the Firefly Algorithm, the brightness of a firefly is associated with 
+the value of the objective function. For a maximization problem,
+ a higher objective value corresponds to higher brightness.
+
+Let $x_i$ and $x_j$ represent the positions of
+ fireflies $i$ and $j$ in the search space.
+
+\textbf{Distance Between Fireflies:}
+
+ The distance between two fireflies is usually calculated using the Euclidean distance: \newline
+ \[
+r_{ij} = \left\| x_i - x_j \right\|
+\]
+where $r_{ij}$ is the distance between fireflies $i$ and $j$.
+
+\textbf{Attractiveness Function:}
+
+The attractiveness of a firefly decreases with distance and is defined as:
+\[
+\beta(r) = \beta_0 e^{-\gamma r_{ij}^2}
+\]
+where:
+\begin{itemize}
+    \item $\beta_0$ : attractiveness at distance zero
+    \item $\gamma$ : light absorption coefficient
+    \item $r_{ij}$ : distance between fireflies
+\end{itemize}
+This equation models the natural phenomenon where light 
+intensity decreases as the distance increases.
+
+\textbf{Movement Equation:}
+
+The movement of firefly $i$ toward a brighter firefly $j$ is described by:
+\[
+x_i^{t+1} = x_i^t + \beta_0 e^{-\gamma r_{ij}^2}(x_j^t - x_i^t) + \alpha \epsilon_i
+\]
+where:
+\begin{itemize}
+    \item $x_i^t$: position of firefly $i$ at iteration $t$
+    \item $\alpha$: randomization parameter
+    \item $\epsilon_i$: random vector drawn from a uniform or Gaussian distribution
+\end{itemize}
+
+The first term keeps the current position, the second term represents 
+attraction toward brighter fireflies, and the third term 
+introduces random exploration.
+
+\subsubsection{Single-Objective vs Multi-Objective Firefly Algorithm}
+
+\textbf{Single-Objective Firefly Algorithm}
+
+In the standard version of FA, the goal is to optimize 
+a single objective function, such as minimizing portfolio 
+risk or maximizing expected return.
+
+Each firefly represents one candidate solution,
+ and its brightness is directly computed from the
+  objective function value. During the iterative process,
+   fireflies move toward brighter individuals until convergence
+    to an optimal or near-optimal solution.
+
+This version is widely used for engineering design 
+and numerical optimization problems.
+
+\textbf{Multi-Objective Firefly Algorithm (MOFA)}
+
+Real-world situations usually require achieving multiple goals which
+conflict with each other. 
+for example, investors often aim to simultaneously:
+
+\begin{itemize}
+    \item Increase expected returns.
+    \item Decrease portfolio risks.
+    \item Maintain financial stability.
+\end{itemize}
+
+To address such problems, the Firefly Algorithm has been extended into the
+Multi-Objective Firefly Algorithm (MOFA).
+Instead of optimizing a single objective,
+MOFA searches for a set of Pareto optimal solutions,
+where no objective can be improved without worsening another.
+
+Key modifications in MOFA include:
+\begin{itemize}
+    \item Pareto dominance instead of single-value comparison.
+    \item Non-dominated sorting of solutions.
+    \item The system uses an external archive storing its Pareto-optimal solutions.
+    \item Diversity preservation mechanisms to ensure a well-distributed Pareto front
+\end{itemize}
+
+This approach is particularly suitable for Asset–Liability
+ Management (ALM) problems where several financial criteria
+  must be balanced simultaneously.
+
+\subsubsection{Applications in Finance and Engineering}
+Due to its flexibility and efficiency, 
+the Firefly Algorithm has been successfully 
+applied in many optimization domains.
+
+In engineering, FA has been used for:
+\begin{itemize}
+\item structural design optimization,
+\item power system scheduling,
+\item antenna design,
+\item image processing.
+\end{itemize}
+
+In finance, the algorithm has been applied to several important problems such as:
+\begin{itemize}
+\item portfolio optimization,
+\item option pricing calibration,
+\item risk management,
+\item asset allocation strategies.
+\end{itemize}
+
+For portfolio optimization, FA can 
+effectively search large solution spaces while 
+handling nonlinear constraints and multiple objectives. 
+This makes it particularly relevant for Asset--Liability Management, 
+where financial institutions must balance return, risk, liquidity, 
+and solvency requirements.
+
+Overall, the Firefly Algorithm offers a powerful
+ alternative to classical optimization techniques, 
+ especially in situations where the optimization landscape is 
+ complex and traditional analytical solutions are difficult to obtain.

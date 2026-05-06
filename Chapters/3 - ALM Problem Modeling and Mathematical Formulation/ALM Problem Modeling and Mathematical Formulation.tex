@@ -1,0 +1,700 @@
+\newpage
+\section{ALM Problem Modeling and Mathematical Formulation}
+\subsection{Description of Assets}
+In an Asset–Liability Management (ALM) framework,
+assets represent the financial instruments or resources that a firm holds 
+to meet future liabilities.
+Accurate modeling of assets is crucial because the choice of assets directly
+affects returns, risk, and funding ratios.
+
+\subsubsection{Asset Classes}
+Assets are typically grouped into different classes 
+based on their risk-return characteristics. 
+Common asset classes include:
+
+\begin{itemize}
+
+\item \textbf{Equities (Stocks):}
+\begin{itemize}
+\item Represent ownership in companies.
+\item High potential returns but higher volatility.
+\item Sensitive to market fluctuations.
+\end{itemize}
+
+\item \textbf{Bonds (Fixed Income Securities):}
+\begin{itemize}
+\item Debt instruments issued by governments or corporations.
+\item Provide regular interest payments and principal repayment.
+\item Lower risk compared to equities but also lower expected returns.
+\end{itemize}
+
+\item \textbf{Cash and Cash Equivalents:}
+\begin{itemize}
+\item Highly liquid instruments like money market funds or Treasury bills.
+\item Low return but provide liquidity to meet short-term obligations.
+\end{itemize}
+
+\item \textbf{Alternative Investments:}
+\begin{itemize}
+\item Includes real estate, commodities, hedge funds, or private equity.
+\item May offer diversification benefits and different risk-return profiles.
+\end{itemize}
+
+\end{itemize}
+
+Each asset class is characterized by its expected return,
+ volatility, and correlations with other asset classes, 
+ which influence the overall portfolio risk.
+
+\subsubsection{Expected Returns}
+ The expected return of an asset represents the anticipated
+  gain over a specific period. It can be estimated using 
+  historical data or financial models. Mathematically, for asset $i$:
+
+\[
+\mu_i = E[R_i]
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+\item $\mu_i$ : expected return of asset $i$
+\item $R_i$ : random return variable of asset $i$
+\end{itemize}
+
+For a portfolio of $n$ assets, the expected portfolio return is:
+
+\[
+\mu_p = \sum_{i=1}^{n} w_i \mu_i
+\]
+
+where $w_i$ is the proportion of total assets invested in asset $i$.
+
+\subsubsection{Covariance Structure}
+
+The covariance structure of assets quantifies how asset returns move relative to each other, which is essential for risk estimation.
+
+For assets $i$ and $j$, the covariance is defined as:
+
+\[
+\sigma_{ij} = \text{Cov}(R_i, R_j) = E[(R_i - \mu_i)(R_j - \mu_j)]
+\]
+
+The variance--covariance matrix $\Sigma$ for a portfolio of $n$ assets is:
+
+\[
+\Sigma =
+\begin{bmatrix}
+\sigma_1^2 & \sigma_{12} & \dots & \sigma_{1n} \\
+\sigma_{21} & \sigma_2^2 & \dots & \sigma_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+\sigma_{n1} & \sigma_{n2} & \dots & \sigma_n^2
+\end{bmatrix}
+\]
+
+where $\sigma_i^2$ is the variance of asset $i$,
+and $\sigma_{ij}$ is the covariance between assets $i$ and $j$.
+
+The portfolio variance is then computed as:
+
+\[
+\sigma_p^2 = w^{\top} \Sigma w
+\]
+
+where $w$ is the vector of portfolio weights.
+This captures the overall risk of the asset
+portfolio considering correlations between assets.
+
+\subsection{Description of Liabilities}
+
+In an Asset–Liability Management (ALM) context,
+liabilities represent the obligations or debts that a
+firm must meet in the future. Proper modeling of liabilities
+is essential because it directly affects funding requirements,
+solvency, and risk management.
+ 
+\subsubsection{Cash Flow Structure}
+
+Liabilities are typically defined by their future
+cash flow obligations, which may include:
+
+\begin{itemize}
+    \item \textbf{Principal Payments:} The amount of debt or obligation 
+    that must be repaid at maturity.
+    \item \textbf{Interest or Coupon Payments:} Periodic payments 
+    associated with borrowed funds, loans, or bonds.
+    \item \textbf{Operational or Contractual Obligations:} Payments to suppliers,
+     employees, or beneficiaries in case of insurance or pension obligations.
+\end{itemize}
+
+Mathematically, the liability cash flows over time can be represented as:
+
+\[
+L_t = \sum_{k=1}^{n} CF_k \cdot 1_{\{t_k = t\}}
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $L_t$ : total liability payment at time $t$
+    \item $CF_k$ : cash flow of obligation $k$
+    \item $t_k$ : payment date of obligation $k$
+    \item $1_{\{t_k = t\}}$ : indicator function 
+    (equals 1 if $t_k = t$, 0 otherwise)
+\end{itemize}
+
+This formulation allows for both discrete payments (e.g., bond coupons) 
+and continuous obligations (e.g., pension payouts).
+
+
+\subsubsection{Duration and Sensitivity}
+
+Duration measures the sensitivity of liabilities to
+ changes in interest rates, reflecting interest rate risk.
+  For a set of discounted liabilities:
+
+\[
+D_L = \frac{\sum_{t} t \cdot L_t (1+r)^{-t}}{\sum_{t} L_t (1+r)^{-t}}
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $D_L$ : duration of liabilities
+    \item $r$ : discount rate
+\end{itemize}
+
+Higher duration indicates that liabilities are more sensitive to
+ interest rate changes, which is important for hedging strategies
+  and ALM optimization.
+
+Convexity may also be considered for more accurate interest rate
+ risk assessment, though duration is usually sufficient for initial modeling.
+
+ \subsubsection{Discounting}
+ Future liability cash flows must be discounted to present value to assess their current funding requirements:
+
+\[
+PV(L) = \sum_{t} \frac{L_t}{(1 + r_t)^t}
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $PV(L)$ : present value of liabilities
+    \item $r_t$ : appropriate discount rate for time $t$
+\end{itemize}
+
+Discounting accounts for the time value of money, 
+allowing the ALM model to compare assets and liabilities on a
+ comparable present-value basis.
+
+Different discount rates may be applied depending on the risk-free rate,
+ market rates, or internal policy.
+
+\subsection{Balance Sheet Dynamics}
+ 
+In Asset-Liability Management (ALM), 
+the balance sheet represents the financial position 
+of an institution by comparing the value of its assets 
+and liabilities over time.
+
+The dynamics of the balance sheet 
+describe how both assets and liabilities evolve across multiple 
+time periods under uncertain market conditions. Understanding these
+dynamics is essential for maintaining financial stability, ensuring 
+solvency, and optimizing asset allocation strategies.
+
+
+The balance sheet at time $t$ can be expressed as:
+\[
+A_t - L_t = E_t
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $A_t$ : total value of assets at time $t$
+    \item $L_t$ : total value of liabilities at time $t$
+    \item $E_t$ : equity or surplus at time $t$
+\end{itemize}
+
+A positive surplus indicates that the institution's assets exceed 
+its liabilities, reflecting a solvent financial position.
+
+\subsubsection{Evolution of Assets}
+
+The value of assets changes over time due to investment returns,
+ portfolio reallocation, and market fluctuations. Let $A_t$
+ represent the total asset value at time $t$.
+ 
+The evolution of assets can be modeled as:
+
+ \[
+A_{t+1} = A_t (1 + R_{p,t}) - C_t
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $R_{p,t}$ : portfolio return at time $t$
+    \item $C_t$ : cash outflows used to meet liabilities at time $t$
+\end{itemize}
+
+The portfolio return depends on the allocation of capital
+ among the different assets. If $w_i$ represents the weight of
+  asset $i$ and $R_{i,t}$ its return, then:
+
+\[
+R_{p,t} = \sum_{i=1}^{n} w_i R_{i,t}
+\]
+
+Thus, the asset evolution depends on both 
+portfolio allocation decisions and market performance.
+
+
+\subsubsection{Evolution of Liabilities}
+Liabilities also evolve over time due to interest accumulation,
+ contractual payments, and new obligations. Let $L_t$
+ denote the liability value at time $t$. A simple dynamic model for liabilities is:
+ \[
+L_{t+1} = L_t (1 + r_t) - P_t
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $r_t$ : liability growth or discount rate at time $t$
+    \item $P_t$ : liability payments made at time $t$
+\end{itemize}
+
+This formulation captures the fact that
+ liabilities may grow due to interest or inflation while
+  decreasing when payments are made.
+
+\subsubsection{Funding Ratio}
+  One of the most important indicators in ALM is the funding ratio, 
+  which measures the ability of assets to cover liabilities. It is defined as:
+
+\[
+FR_t = \frac{A_t}{L_t}
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $FR_t > 1$ indicates that assets exceed liabilities
+    \item $FR_t = 1$ indicates perfect funding
+    \item $FR_t < 1$ indicates an underfunded position
+\end{itemize}
+Maintaining a funding ratio above a regulatory threshold is
+ a major objective for financial institutions such as pension funds,
+  insurance companies, and banks.
+
+\subsubsection{Interaction Between Assets and Liabilities}
+
+The balance sheet dynamics highlight the interdependence 
+between assets and liabilities. Investment decisions affect 
+the evolution of assets, while liability obligations determine 
+required cash outflows. Therefore, ALM strategies aim to maintain a
+ balance between:
+
+\begin{itemize}
+    \item Maximizing asset returns,
+    \item controlling portfolio risk,
+    \item ensuring sufficient liquidity to meet liabilities.
+\end{itemize}
+
+This interaction forms the basis for the multi-objective
+optimization problem formulated in the following sections, 
+where asset allocation decisions must simultaneously satisfy
+financial performance and solvency requirements.
+
+\subsection{Objective Functions (Multi-Objective Formulation)}
+
+In the Asset--Liability Management (ALM) framework, decision makers must simultaneously consider several financial objectives. These objectives are often conflicting, meaning that improving one objective may worsen another. For example, increasing expected return usually leads to higher portfolio risk.
+
+To address this issue, ALM problems are commonly formulated as multi-objective optimization problems, where multiple criteria are optimized simultaneously.
+
+Let 
+\[
+\mathbf{w} = (w_1, w_2, \dots, w_n)
+\] 
+represent the vector of portfolio weights, where $w_i$ is the proportion of capital allocated to asset $i$. The following objectives are commonly considered in ALM optimization.
+
+\subsubsection{Maximization of Expected Return}
+
+One of the primary goals of portfolio management is to maximize the expected return of the asset portfolio. The expected return of the portfolio is defined as:
+
+\[
+R_p = \sum_{i=1}^{n} w_i \mu_i
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $w_i$ : weight of asset $i$ in the portfolio
+    \item $\mu_i$ : expected return of asset $i$
+    \item $n$ : number of available assets
+\end{itemize}
+
+The optimization objective can be expressed as:
+
+\[
+\max f_1(\mathbf{w}) = R_p
+\]
+
+Maximizing expected return increases the potential growth of assets, improving the institution’s ability to meet future liabilities.
+
+\subsubsection{Minimization of Portfolio Risk}
+
+Risk is typically measured using the variance of portfolio returns, which captures the volatility of investment outcomes:
+
+\[
+\sigma_p^2 = \mathbf{w}^{\top} \Sigma \mathbf{w}
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $\mathbf{w}$ : vector of portfolio weights
+    \item $\Sigma$ : covariance matrix of asset returns
+\end{itemize}
+
+The corresponding optimization objective is:
+
+\[
+\min f_2(\mathbf{w}) = \mathbf{w}^{\top} \Sigma \mathbf{w}
+\]
+
+Minimizing portfolio variance helps reduce the probability of large financial losses.
+
+\subsubsection{Minimization of the Funding Gap}
+
+The funding gap measures the difference between the value of liabilities and the value of assets:
+
+\[
+FG_t = L_t - A_t
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $L_t$ : value of liabilities at time $t$
+    \item $A_t$ : value of assets at time $t$
+\end{itemize}
+
+The objective is to minimize this gap:
+
+\[
+\min f_3(\mathbf{w}) = L_t - A_t
+\]
+
+A smaller funding gap indicates a stronger financial position and a greater ability to meet future obligations.
+
+\subsubsection{Maximization of the Solvency Ratio}
+
+The solvency ratio measures the ability of an institution to cover its liabilities with available assets:
+
+\[
+SR_t = \frac{A_t}{L_t}
+\]
+
+\textbf{where:}
+
+\begin{itemize}
+    \item $A_t$ : total assets
+    \item $L_t$ : total liabilities
+\end{itemize}
+
+The optimization objective is:
+
+\[
+\max f_4(\mathbf{w}) = \frac{A_t}{L_t}
+\]
+
+A higher solvency ratio indicates greater financial stability and a lower probability of insolvency.
+
+\subsubsection{Multi-Objective Optimization Perspective}
+
+Since these objectives are often conflicting, they cannot generally be optimized simultaneously to their individual optimum values. Instead, the goal is to identify Pareto-optimal solutions, where no objective can be improved without deteriorating another.
+
+The ALM optimization problem therefore aims to find a set of efficient portfolio allocations that represent different trade-offs between return, risk, and solvency.
+
+\subsection{Constraints}
+
+In the context of multi-objective Asset--Liability Management (ALM), the optimization problem is subject to a set of financial, regulatory, and practical constraints that ensure the feasibility and realism of the solutions. These constraints define the admissible set of portfolios and play a crucial role in shaping the efficient frontier obtained through optimization.
+
+\subsubsection{Budget Constraint}
+
+The budget constraint ensures that the total allocation of wealth across all asset classes equals the available capital. It reflects the fundamental principle that no more than the available resources can be invested.
+
+Let $w_i$ denote the proportion of total wealth invested in asset $i$, with $N$ assets in total. The budget constraint is expressed as:
+
+\begin{equation}
+\sum_{i=1}^{N} w_i = 1
+\end{equation}
+
+This equality guarantees full investment of available funds. In some cases, if borrowing or leverage is allowed, the constraint may be relaxed:
+
+\begin{equation}
+\sum_{i=1}^{N} w_i \leq 1 + L
+\end{equation}
+
+where $L$ represents the leverage limit.
+
+\subsubsection{Regulatory Constraints}
+
+Financial institutions such as pension funds and insurance companies operate under strict regulatory frameworks designed to ensure solvency and protect stakeholders. These constraints often impose limits on asset allocation and risk exposure.
+
+Examples of regulatory constraints include:
+\newpage
+\paragraph{Minimum solvency ratio requirement:}
+\begin{equation}
+\frac{A_t}{L_t} \geq \theta
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $A_t$ = value of assets at time $t$
+    \item $L_t$ = value of liabilities at time $t$
+    \item $\theta$ = minimum required solvency threshold
+\end{itemize}
+
+\paragraph{Capital adequacy constraint:}
+\begin{equation}
+\text{Capital} \geq \text{Required Capital}
+\end{equation}
+
+\paragraph{Asset class limits:}
+\begin{equation}
+w_i \leq \bar{w}_i^{\text{reg}}
+\end{equation}
+
+where $\bar{w}_i^{\text{reg}}$ is the regulatory upper bound for asset $i$.
+
+These constraints ensure that the portfolio complies with legal standards and maintains financial stability.
+
+\subsubsection{Allocation Bounds}
+
+Allocation bounds impose lower and upper limits on the proportion invested in each asset class. These bounds reflect investment policies, diversification requirements, and risk management considerations.
+
+For each asset $i$:
+
+\begin{equation}
+w_i^{\min} \leq w_i \leq w_i^{\max}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $w_i^{\min}$ = minimum allocation (can be zero if the asset is optional)
+    \item $w_i^{\max}$ = maximum allowable allocation
+\end{itemize}
+
+These bounds help prevent excessive concentration in a single asset and ensure diversification across asset classes.
+
+\subsubsection{Liquidity Constraints}
+
+Liquidity constraints ensure that the portfolio maintains sufficient liquid assets to meet short-term liabilities and cash flow obligations.
+
+Let $L$ denote the set of liquid assets. The liquidity constraint can be expressed as:
+
+\begin{equation}
+\sum_{i \in L} w_i \geq \lambda
+\end{equation}
+
+where $\lambda$ is the minimum required proportion of liquid assets.
+
+Alternatively, liquidity can be modeled through cash flow matching:
+
+\begin{equation}
+\text{Cash Inflows}_t \geq \text{Cash Outflows}_t \quad \forall t
+\end{equation}
+
+This ensures that liabilities due at each time period can be met without forced liquidation of illiquid assets.
+
+\subsubsection{Additional Practical Constraints}
+
+In real-world ALM problems, additional constraints may be considered:
+
+\paragraph{Transaction cost constraint:}
+\begin{equation}
+\sum_{i=1}^{N} c_i \left| w_i - w_i^{\text{prev}} \right| \leq C_{\max}
+\end{equation}
+
+\paragraph{Turnover constraint:}
+\begin{equation}
+\sum_{i=1}^{N} \left| w_i - w_i^{\text{prev}} \right| \leq \tau
+\end{equation}
+
+\paragraph{No short-selling constraint:}
+\begin{equation}
+w_i \geq 0 \quad \forall i
+\end{equation}
+
+\paragraph{Duration matching constraint:}
+\begin{equation}
+D_A \approx D_L
+\end{equation}
+
+where $D_A$ and $D_L$ represent the duration of assets and liabilities, respectively.
+
+\subsubsection{Summary of Constraints}
+
+The complete set of constraints can be summarized as follows:
+
+\begin{itemize}
+    \item \textbf{Budget constraint:}
+    \[
+    \sum_{i=1}^{N} w_i = 1
+    \]
+
+    \item \textbf{Allocation bounds:}
+    \[
+    w_i^{\min} \leq w_i \leq w_i^{\max}
+    \]
+
+    \item \textbf{Regulatory constraint:}
+    \[
+    \frac{A_t}{L_t} \geq \theta
+    \]
+
+    \item \textbf{Liquidity constraint:}
+    \[
+    \sum_{i \in L} w_i \geq \lambda
+    \]
+
+    \item \textbf{Additional constraints (optional):}
+    \begin{itemize}
+        \item No short selling
+        \item Turnover limits
+        \item Transaction costs
+        \item Duration matching
+    \end{itemize}
+\end{itemize}
+
+These constraints define the feasible region of the multi-objective optimization problem. The Firefly Algorithm, in its multi-objective version, explores this constrained search space to identify Pareto-optimal solutions that balance return, risk, and solvency considerations.
+
+\subsection{Multi-Objective ALM Formulation}
+
+Asset--Liability Management (ALM) inherently involves multiple, often conflicting objectives such as maximizing returns, minimizing risk, and ensuring solvency. Therefore, the ALM problem is naturally formulated as a multi-objective optimization problem, where no single optimal solution exists, but rather a set of trade-off solutions known as Pareto-optimal solutions.
+
+\subsubsection{Vector Optimization Form}
+
+Let $w = (w_1, w_2, \dots, w_N)$ denote the vector of portfolio weights. The multi-objective ALM problem can be expressed in vector form as:
+
+\begin{equation}
+\min / \max \; F(w) = \left( f_1(w), f_2(w), \dots, f_K(w) \right)
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $K$ = number of objective functions
+    \item $f_k(w)$ = the $k$-th objective function
+\end{itemize}
+
+In the ALM context, typical objectives include:
+
+\begin{align}
+f_1(w) &= -\mathbb{E}[R_p] \quad &&\text{(maximize expected return)} \\
+f_2(w) &= \sigma_p^2 \quad &&\text{(minimize risk)} \\
+f_3(w) &= \text{Gap} \quad &&\text{(minimize funding gap)} \\
+f_4(w) &= -\text{Solvency} \quad &&\text{(maximize solvency)}
+\end{align}
+
+Thus, the optimization problem becomes:
+
+\begin{equation}
+\min \; F(w) = \left( -\mathbb{E}[R_p], \; \sigma_p^2, \; \text{Gap}, \; -\text{Solvency} \right)
+\end{equation}
+
+subject to the constraints defined in Section 3.5.
+
+\subsubsection{Feasible Solution Space}
+
+The feasible set $\Omega$ is defined as:
+
+\begin{equation}
+\Omega = \left\{ w \in \mathbb{R}^N \mid \text{constraints in Section 3.5 are satisfied} \right\}
+\end{equation}
+
+The goal is to identify solutions within $\Omega$ that provide the best trade-offs among the conflicting objectives.
+
+\newpage
+\subsubsection{Pareto Dominance Definition}
+
+Let $w_a$ and $w_b$ be two feasible solutions in $\Omega$. We say that:
+
+\begin{equation}
+w_a \prec w_b
+\end{equation}
+
+if:
+
+\begin{equation}
+\forall k \in \{1, \dots, K\}, \; f_k(w_a) \leq f_k(w_b)
+\end{equation}
+
+and
+
+\begin{equation}
+\exists k \text{ such that } f_k(w_a) < f_k(w_b)
+\end{equation}
+
+In words:
+\begin{itemize}
+    \item $w_a$ is no worse in all objectives
+    \item and strictly better in at least one objective
+\end{itemize}
+
+\subsubsection{Pareto Optimality}
+
+A solution $w^* \in \Omega$ is said to be Pareto optimal if:
+
+\begin{equation}
+\nexists \; w \in \Omega \text{ such that } w \prec w^*
+\end{equation}
+
+The set of all Pareto-optimal solutions is called the Pareto set, and its image in the objective space is known as the Pareto front.
+
+\subsubsection{Interpretation in ALM Context}
+
+In ALM, Pareto-optimal solutions represent trade-offs such as:
+
+\begin{itemize}
+    \item Higher return vs.\ higher risk
+    \item Lower funding gap vs.\ reduced return
+    \item Strong solvency vs.\ conservative allocation
+\end{itemize}
+
+For example:
+\begin{itemize}
+    \item A portfolio with high equity exposure may maximize returns but increase risk.
+    \item A bond-heavy portfolio may reduce risk and improve liability matching but lower returns.
+\end{itemize}
+
+No single solution is universally optimal; decision-makers must select from the Pareto front based on preferences, regulatory requirements, and risk tolerance.
+
+\subsubsection{Final Mathematical Formulation}
+
+The complete multi-objective ALM problem can be summarized as:
+
+\begin{align}
+\min_{w} \quad & F(w) = \left( f_1(w), f_2(w), \dots, f_K(w) \right) \\
+\text{s.t.} \quad 
+& \sum_{i=1}^{N} w_i = 1 \\
+& w_i^{\min} \leq w_i \leq w_i^{\max}, \quad \forall i \\
+& \frac{A_t}{L_t} \geq \theta \\
+& \sum_{i \in L} w_i \geq \lambda \\
+& w \in \Omega
+\end{align}
+
+\subsubsection{Link with Optimization Algorithm}
+
+Given the complexity and non-linearity of this formulation, classical optimization methods often struggle to identify the full Pareto front. This motivates the use of metaheuristic approaches, such as the Multi-Objective Firefly Algorithm (MOFA), which is capable of:
+
+\begin{itemize}
+    \item Exploring large and complex search spaces
+    \item Handling non-convex and discontinuous problems
+    \item Generating a diverse set of Pareto-optimal solutions
+\end{itemize}

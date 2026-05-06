@@ -1,0 +1,48 @@
+\section{Introduction}
+\subsection{Background and Motivation}
+
+Asset-liability management (ALM) is the process of managing financial risks in order to
+minimize the risk while pursuing an acceptable return. In the wake of global financial turmoil, regulatory reforms 
+have intensified the need for effective and robust ALM strategies.
+Traditional linear or quadratic optimization frameworks while mathematically elegant often fall short in solving
+the complex, high-dimensional, and non-convex optimization problems that arise in real-world ALM scenarios.
+
+Real-life financial decisions are rarely straightforward, involving multiple conflicting objectives,
+such as maximizing returns, minimizing risk, and ensuring liquidity.
+This has led to the growing interest in multi-objective optimization techniques 
+whose solutions are not a single optimal point but rather a set of Pareto optimal solutions that represent 
+different trade-offs among the objectives.
+
+Metaheuristic algorithms, inspired by natural processes, have shown great promise in solving complex optimization problems
+where classical methods struggle. Among these, the Firefly Algorithm (FA) introduced by Xin-She Yang in 2008 stands out for its simplicity,
+efficiency, and ability to avoid premature convergence compared to many traditional optimization methods.
+
+\subsection{Problem Statement}
+
+Financial institutions must simultaneously optimize multiple conflicting objectives:
+\begin{itemize}
+    \item Maximize expected asset returns.
+    \item Minimize portfolio risk.
+    \item Maintain acceptable funding ratios.
+    \item Satisfy regulatory solvency constraints.
+\end{itemize}
+This multi-objective optimization problem is further complicated by the non-linear relationships between assets and liabilities.
+Formally, the ALM problem is characterized by:
+\begin{itemize}
+    \item Multiple objective functions.
+    \item Stochastic asset returns and interest rates.
+    \item Dynamic liability cash flows.
+    \item Non-linear and constrained decision space.
+\end{itemize}
+Classical optimization approaches face limitations in capturing these interactions, especially under multi-objective settings.
+Therefore, the core problem is how can a multi-objective optimization algorithm specifically the Firefly Algorithm be effectively applied to solve the complex ALM problem.
+
+\subsection{Research Objectives}
+The primary objective of this research is:
+\begin{itemize}
+    \item Develop and implement a Multi-Objective Firefly Algorithm (MOFA) framework for Asset–Liability Management.
+    \item Incorporate stochastic simulation of asset returns and liabilities.
+    \item Adapt the Firefly Algorithm to handle Pareto-based multi-objective optimization.
+    \item Analyze the trade-offs between return, risk, and solvency.
+    \item Compare the performance of the Firefly-based approach with classical optimization methods.
+\end{itemize}

@@ -1,0 +1,81 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}   
+\usepackage[T1]{fontenc}      
+\usepackage{lmodern}          
+\usepackage{amsmath}
+\usepackage{amssymb} 
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.98,1.0} % Light Blue tint
+
+% Python code style
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single,                         
+    rulecolor=\color{black},             
+    language=Python
+}
+
+\definecolor{outputback}{rgb}{0.96, 0.96, 0.96}
+\definecolor{outputframe}{rgb}{0.8, 0.8, 0.8}
+
+% Console output
+\lstdefinestyle{pythonoutput}{
+    backgroundcolor=\color{outputback},   
+    basicstyle=\ttfamily\small\color{black},
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=none,                     
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=lines,                       
+    rulecolor=\color{outputframe},
+    morecomment=[l][\color{black}]{\#},
+    language=bash                      
+}
+
+\title{Firefly Algorithm - Solving Multi-objective portfolio optimization}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{Chapters/1 - Introduction/Introduction}
+\input{Chapters/2 - Literature Review and Theoretical Framework/Literature Review and Theoretical Framework}
+\input{Chapters/3 - ALM Problem Modeling and Mathematical Formulation/ALM Problem Modeling and Mathematical Formulation}
+\input{Chapters/4 - Firefly-Based Optimization Methodology/Firefly-Based Optimization Methodology}
+
+
+\end{document}
